@@ -39,8 +39,11 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
+import time
 from pathlib import Path
 
 from docx import Document
@@ -238,33 +241,64 @@ def build(spec, out, profile=None):
     return out
 
 
+# Where LibreOffice installs itself when it is not on PATH (the macOS and Windows installers don't add it).
+SOFFICE_FALLBACKS = [
+    "/Applications/LibreOffice.app/Contents/MacOS/soffice",
+    "~/Applications/LibreOffice.app/Contents/MacOS/soffice",
+    r"C:\Program Files\LibreOffice\program\soffice.exe",
+    r"C:\Program Files (x86)\LibreOffice\program\soffice.exe",
+]
+
+INSTALL_HINT = {
+    "darwin": "install it with 'brew install --cask libreoffice' or from https://www.libreoffice.org/download/",
+    "win32": "install it from https://www.libreoffice.org/download/ (or 'winget install TheDocumentFoundation.LibreOffice')",
+}
+
+
+def find_soffice():
+    """Path to LibreOffice's soffice, or None. Checks PATH first, then the standard install locations."""
+    found = shutil.which("soffice") or shutil.which("libreoffice")
+    if found:
+        return found
+    for cand in SOFFICE_FALLBACKS:
+        path = Path(cand).expanduser()
+        if path.is_file():
+            return str(path)
+    return None
+
+
 def to_pdf(docx_path):
-    outdir = str(Path(docx_path).parent)
-    # LibreOffice sometimes fails on its first launch or when another conversion is running; retry.
-    import shutil
-    import time
-    soffice = shutil.which("soffice") or shutil.which("libreoffice")
+    docx_path = Path(docx_path)
+    outdir = str(docx_path.parent)
+    pdf = docx_path.with_suffix(".pdf")
+    soffice = find_soffice()
     if not soffice:
-        raise RuntimeError("PDF conversion needs LibreOffice: 'soffice' is not on PATH")
+        hint = INSTALL_HINT.get(sys.platform, "install the 'libreoffice' package")
+        raise RuntimeError(f"PDF conversion needs LibreOffice, which was not found: {hint}")
+    # A separate LibreOffice profile, so a LibreOffice window the user already has open can't swallow the
+    # conversion (soffice would hand the job to that window and exit without writing a PDF).
+    profile = (Path(tempfile.gettempdir()) / "career-agency-soffice-profile").as_uri()
+    started = time.time()
+    # LibreOffice sometimes fails on its first launch or when another conversion is running; retry.
     for attempt in range(3):
         try:
-            r = subprocess.run([soffice, "--headless", "--convert-to", "pdf", str(docx_path), "--outdir", outdir],
-                               capture_output=True, timeout=180)
+            r = subprocess.run([soffice, f"-env:UserInstallation={profile}", "--headless", "--convert-to", "pdf",
+                                str(docx_path), "--outdir", outdir], capture_output=True, timeout=180)
         except subprocess.TimeoutExpired:
             time.sleep(3)
             continue
-        if r.returncode == 0 and Path(docx_path).with_suffix(".pdf").exists():
+        # Check the PDF is new, not one left over from an earlier run.
+        if r.returncode == 0 and pdf.exists() and pdf.stat().st_mtime >= started - 2:
             break
         time.sleep(3)
     else:
         raise RuntimeError("PDF conversion failed after 3 attempts (timed out or LibreOffice returned an error)")
-    pdf = Path(docx_path).with_suffix(".pdf")
     pages = None
     try:
         info = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True).stdout
         pages = int(re.search(r"Pages:\s+(\d+)", info).group(1))
     except Exception:
-        pass
+        pass  # pdfinfo (poppler) is optional: the page count is just not reported
     return pdf, pages
 
 
