@@ -80,7 +80,8 @@ education section. Include it on 3-page resumes regardless.
 
 ## 8. Before shipping, check
 
-1. `check_resume.py` shows no UNVERIFIED metrics (or each one is traced and added to the inventory with a source).
+1. `check_resume.py` shows no UNVERIFIED lines (metrics, employers, titles, dates, technologies, org lines), or each
+   one is traced and added to the inventory with a source.
 2. Must-have keyword coverage ≥ 80%, with every miss explained in the fit brief as a real gap or a truthful synonym.
 3. Page count matches the length rule; render the PDF and look at page 1.
 4. Titles and dates match the inventory exactly, and any required role-summary lines are present.

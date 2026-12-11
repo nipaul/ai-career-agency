@@ -17,6 +17,7 @@ Paths are relative to this skill's folder.
 | `references/common.md` | **Read first.** Finding the user's data, posting checks, output folder, truthfulness rules |
 | `references/posting-analysis.md` | How to read a posting (used only when no brief exists yet) |
 | `references/outreach-templates.md` | Message types, length limits, tone, `Outreach.md` layout |
+| `scripts/check_resume.py` | Fact guard: every metric, employer, title, date and technology must trace to the inventory |
 | `templates/career-inventory.example.md`, `templates/profile.example.json` | Used only for first-run setup |
 
 ## Workflow
@@ -35,7 +36,13 @@ Paths are relative to this skill's folder.
 5. **Check the facts.** Every number and claim must come from the inventory. Keep the proof point identical to the
    one used in any existing resume. Numbers in the ask itself (for example "15 minutes") and in length limits are
    not metrics and don't need to trace to the inventory. Every claim about the candidate's results does.
-6. **Save** `Outreach.md` in the posting folder (version suffix if one exists), and reply in chat with the
-   messages themselves so the user can copy them straight away.
+6. **Save** `Outreach.md` in the posting folder (version suffix if one exists), then run the fact guard on it and
+   fix every UNVERIFIED line before replying:
+   ```bash
+   python3 ${CLAUDE_SKILL_DIR}/scripts/check_resume.py "<posting folder>/Outreach.md" --inventory "<data folder>/career-inventory.md"
+   ```
+   The target company and role come from the file's `# <Company> — <Role>: outreach` title, so keep that line.
+   In chat on claude.ai use `scripts/check_resume.py`.
+7. **Reply** in chat with the messages themselves so the user can copy them straight away.
 
 Follow the truthfulness and inventory-update rules in `references/common.md`.
