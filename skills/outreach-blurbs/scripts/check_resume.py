@@ -2,7 +2,8 @@
 """Deterministic checks on a finished resume, cover letter, fit brief or outreach note.
 
 1. Fact guard: every fact in the document must appear in the user's career inventory (career-inventory.md).
-   - metrics: percentages, $ amounts, counts like 2,500+, 1.5M, <2 weeks, 12-member
+   - metrics: percentages, $ amounts, counts like 2,500+, 1.5M, <2 weeks, 12-member,
+     "9 engineers", "twelve clinics"
    - employers: names after "at" / "joined" ("at Harbor Health")
    - titles: job titles such as "Senior Product Manager" or "Head of Platform"
    - dates: month-year ("Jun 2021") and years ("2010 – 2016"); dates with a day (letter dates) are skipped
@@ -68,6 +69,18 @@ NOT_METRICS = re.compile(
 )
 
 
+# A word right after a lone digit makes it a count ("9 engineers", "4-person").
+COUNT_FOLLOWS = re.compile(r"[\s-]+[A-Za-z]")
+
+NUMBER_WORDS = {
+    "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9",
+    "ten": "10", "eleven": "11", "twelve": "12", "thirteen": "13", "fourteen": "14", "fifteen": "15",
+    "sixteen": "16", "seventeen": "17", "eighteen": "18", "nineteen": "19", "twenty": "20",
+    "thirty": "30", "forty": "40", "fifty": "50", "hundred": "100", "dozen": "12",
+}
+WORD_NUMBER = re.compile(r"\b(" + "|".join(NUMBER_WORDS) + r")\b", re.I)
+
+
 def doc_text(path):
     from docx import Document  # imported here so the pure functions below can be used (and tested) without it
     d = Document(path)
@@ -88,7 +101,8 @@ def in_inventory(core, inv):
 
 def metric_tokens(text):
     toks = set()
-    for m in METRIC.finditer(NOT_METRICS.sub(" ", text)):
+    text = NOT_METRICS.sub(" ", text)
+    for m in METRIC.finditer(text):
         tok = m.group(0).strip()
         digits = re.sub(r"\D", "", tok)
         if not digits:
@@ -97,9 +111,18 @@ def metric_tokens(text):
         if re.fullmatch(r"(19|20)\d\d", tok):
             continue
         if len(digits) <= 1 and not re.search(r"[%$+KMB]", tok):
-            continue
+            # A lone digit is usually a list count or part of a name ("v2"), but "9 engineers" or a
+            # "4-person team" is a claim: treat it as a metric when a word follows it.
+            before = text[max(0, m.start() - 1):m.start()]
+            if before.isalpha() or not COUNT_FOLLOWS.match(text, m.start() + len(m.group(0).rstrip())):
+                continue
         toks.add(tok)
     return toks
+
+
+def word_numbers(text):
+    """Spelled-out counts ("twelve clinics", "a dozen partners") that carry a claim like a digit would."""
+    return {w.lower() for w in WORD_NUMBER.findall(text)}
 
 
 def fact_guard(text, inventory):
@@ -111,6 +134,10 @@ def fact_guard(text, inventory):
         core = norm(tok).rstrip("+")
         if not in_inventory(core, inv):
             unverified.append(tok)
+    for w in sorted(word_numbers(text)):
+        # "twelve" passes if the inventory says "twelve" or "12"
+        if not re.search(r"\b" + w + r"\b", inv) and not in_inventory(NUMBER_WORDS[w], inv):
+            unverified.append(w)
     return unverified
 
 
@@ -433,8 +460,17 @@ def coverage(text, kw):
         # whole-word / whole-phrase match, case-insensitive ("AI" won't match "said"),
         # tolerant of simple endings and hyphen/space variants ("stakeholders", "instrumented",
         # "consumer facing" for "consumer-facing")
-        pat = re.escape(w).replace(r"\-", r"[-\s]?").replace(r"\ ", r"[-\s]")
-        return re.search(r"(?<![A-Za-z0-9])" + pat + r"(?:s|es|ed|d|ing)?(?![A-Za-z0-9])", text, re.I) is not None
+        # A plural keyword also matches its singular ("REST APIs" / "REST API", "user stories" / "user story").
+        forms = {w}
+        if re.search(r"[^aeiou]ies$", w, re.I):
+            forms.add(w[:-3] + "y")
+        elif re.search(r"[^s]s$", w) and len(w) > 3:
+            forms.add(w[:-1])
+        for f in forms:
+            pat = re.escape(f).replace(r"\-", r"[-\s]?").replace(r"\ ", r"[-\s]")
+            if re.search(r"(?<![A-Za-z0-9])" + pat + r"(?:s|es|ed|d|ing)?(?![A-Za-z0-9])", text, re.I):
+                return True
+        return False
 
     for g, words in groups.items():
         hit = [w for w in words if found(w)]

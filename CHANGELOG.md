@@ -6,12 +6,29 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
+First stable release of the outcome-based skills introduced in 0.2.0-beta.1. Before release, all four skills were
+run end to end on three sample postings (an AI PM, a technical PM for a developer platform, and a stale,
+truncated Product Owner posting) using the fictional example inventory.
+
 ### Added
 - Fact guard (`check_resume.py`) now also checks employers, job titles, dates and technologies against the career
   inventory, and requires each resume org line and the title above it to match the inventory's role entry.
 - The fact guard runs on `Fit Brief.md` and `Outreach.md` (markdown) as well as `.docx`; `job-fit` and
   `outreach-blurbs` carry a copy of the script and run it before delivering. `--company` / `--role` let a cover
   letter name the target employer and role.
+
+### Fixed
+- Fact guard now checks single-digit counts that make a claim, such as "a team of 9 engineers" or a
+  "4-person team". Before, any lone digit was skipped, so an invented team size passed.
+- Fact guard now checks spelled-out numbers ("twelve clinics", "a dozen partners"). The word or its digit form
+  must appear in the inventory.
+- Keyword coverage matches a plural keyword against singular wording in the document ("dashboards" now matches
+  "dashboard", "user stories" matches "user story").
+
+### Changed
+- Plugin and marketplace version is now `0.2.0`.
 
 ## [0.2.0-beta.1] - 2026-11-03
 
