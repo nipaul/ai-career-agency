@@ -18,6 +18,7 @@ truncated Product Owner posting) using the fictional example inventory.
 - The fact guard runs on `Fit Brief.md` and `Outreach.md` (markdown) as well as `.docx`; `job-fit` and
   `outreach-blurbs` carry a copy of the script and run it before delivering. `--company` / `--role` let a cover
   letter name the target employer and role.
+- `.claude-plugin/icon.png` listing icon for the Claude plugin directory.
 
 ### Fixed
 - Fact guard now checks single-digit counts that make a claim, such as "a team of 9 engineers" or a
@@ -30,6 +31,10 @@ truncated Product Owner posting) using the fictional example inventory.
 
 ### Changed
 - Plugin and marketplace version is now `0.2.0`.
+- `.gitattributes` pins `eol=lf` on the catch-all `* text=auto` rule, as the Claude plugin directory requires.
+- The README install demo is now an animated WebP (about 0.6 MB) instead of a 44 MB GIF, which was over the
+  directory's 5 MiB per-file limit. The browser address bar, account name and everything behind the install
+  dialogs are blurred in every frame.
 
 ## [0.2.0-beta.1] - 2026-11-03
 

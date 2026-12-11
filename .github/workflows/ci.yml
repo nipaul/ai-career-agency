@@ -22,3 +22,30 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
       - run: python tools/package.py
+
+  # Users run the plugin on their own Macs and Windows PCs. This is a separate job so the required
+  # "test" check keeps its name; a matrix on "test" would rename it and block every merge.
+  test-desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # Install LibreOffice the way a Mac user would, so the .docx -> .pdf test runs instead of skipping.
+      # brew update first: the runner image's copy of the cask can lag a LibreOffice re-release and then
+      # fail its checksum check.
+      - if: runner.os == 'macOS'
+        run: |
+          brew update
+          brew install --cask libreoffice
+      - run: python -m unittest discover -s tests -v
+      - run: python tools/package.py

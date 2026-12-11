@@ -1,4 +1,6 @@
-* text=auto
+# Every rule that sets line endings also pins eol=lf on its own line, so the files
+# the Claude plugin directory validates are byte-for-byte what users install.
+* text=auto eol=lf
 *.py text eol=lf
 *.json text eol=lf
 *.md text eol=lf

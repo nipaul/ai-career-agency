@@ -75,7 +75,7 @@ same account).
 4. Find **career-agency** in the list (open **Discover** if it isn't shown) and select **Add** or **Install**.
 5. Open the plugin and check its **Skills** tab lists `job-fit`, `generate-resume`, `outreach-blurbs` and `job-tailored-resume`.
 
-![Installing the career-agency plugin from the claude.ai interface](assets/ai-career-agency-install.gif)
+![Installing the career-agency plugin from the claude.ai interface](assets/ai-career-agency-install.webp)
 
 To pick up new versions later, open the marketplace and select **Check for updates**, or turn on **Sync
 automatically**.
@@ -271,6 +271,21 @@ never touches it.
 | Claude Code | `~/.career-agency/` or `$CAREER_AGENCY_HOME` | the same folder |
 | Cowork | a folder on your computer | the folder you connect to the task |
 | Browser / desktop Chat | a private folder or private Git repository | a **mirror** in your Project's knowledge |
+
+### What the plugin runs and connects to
+
+- **No hooks, MCP servers or background processes.** The plugin is four skills: Markdown instructions plus two
+  Python scripts, `build_docx.py` and `check_resume.py` (`job-fit` and `outreach-blurbs` carry their own copy of
+  `check_resume.py`).
+- **`build_docx.py`** writes the resume and cover letter with `python-docx`, then converts them to PDF with a local
+  LibreOffice (`soffice --headless`) and checks the page count with poppler (`pdfinfo`); Claude may also render a
+  preview image with `pdftoppm`. If any of these
+  are missing, the skill asks Claude to install them with your environment's package manager.
+- **`check_resume.py`** (the fact guard) reads a generated .docx, `Fit Brief.md` or `Outreach.md` and your career
+  inventory, and reports any number, employer, title, date or technology it can't trace back. It never edits or
+  sends anything.
+- **Neither script makes network calls.** The only web access is Claude's own fetch tool, and only when you share a
+  posting URL. Your career inventory, profile and generated files stay on your machine or in your project.
 
 A plugin or skill you add yourself isn't reviewed by Anthropic, and its instructions and scripts run in your
 sessions. Everything here is plain text and Python you can read before installing.
