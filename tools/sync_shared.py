@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy the files in shared/ into each skill that needs them.
+"""Copy the files in shared/ (and the fact guard script) into each skill that needs them.
 
 Skills must be self-contained (the skill-only zips contain one skill folder), so shared text is copied, not linked.
 shared/ is the source of truth.
@@ -25,11 +25,20 @@ SYNC = {
                                         ["job-fit", "outreach-blurbs", "generate-resume"]),
 }
 
+# Files owned by one skill that other skills also carry: source under skills/ -> (destination, skills).
+# The fact guard is edited in generate-resume; job-fit and outreach-blurbs run it on Fit Brief.md and Outreach.md.
+SKILL_COPIES = {
+    "generate-resume/scripts/check_resume.py": ("scripts/check_resume.py", ["job-fit", "outreach-blurbs"]),
+}
+
 
 def targets():
     for src, (dest, skills) in SYNC.items():
         for skill in skills:
             yield SHARED / src, SKILLS / skill / dest
+    for src, (dest, skills) in SKILL_COPIES.items():
+        for skill in skills:
+            yield SKILLS / src, SKILLS / skill / dest
 
 
 def main(check: bool) -> int:

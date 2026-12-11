@@ -252,8 +252,10 @@ anything you may have edited or sent.
 
 - **Select and phrase, never invent.** The agent may reorder, merge and reword your bullets to echo the posting. It
   may not add a metric, employer, title, date, team size or technology.
-- **Fact guard.** `check_resume.py` extracts every metric-like token from the finished document and looks it up in
-  your inventory. Anything missing is reported as `UNVERIFIED` and must be fixed before delivery.
+- **Fact guard.** `check_resume.py` extracts every metric, employer, job title, date and known technology from the
+  finished resume, cover letter, `Fit Brief.md` or `Outreach.md` and looks it up in your inventory. Resume role
+  headers must match the inventory's org lines and approved titles. Anything missing is reported as `UNVERIFIED`
+  and must be fixed before delivery.
 - **Gaps are named, not hidden.** If the posting asks for something you haven't done, the fit brief says so and
   suggests honest framing and interview prep.
 - **Decisions beat old resumes.** When two of your resumes disagree (a title, a date, a figure), you record the
@@ -273,13 +275,15 @@ never touches it.
 ### What the plugin runs and connects to
 
 - **No hooks, MCP servers or background processes.** The plugin is four skills: Markdown instructions plus two
-  Python scripts in `skills/generate-resume/scripts/`.
+  Python scripts, `build_docx.py` and `check_resume.py` (`job-fit` and `outreach-blurbs` carry their own copy of
+  `check_resume.py`).
 - **`build_docx.py`** writes the resume and cover letter with `python-docx`, then converts them to PDF with a local
   LibreOffice (`soffice --headless`) and checks the page count with poppler (`pdfinfo`); Claude may also render a
   preview image with `pdftoppm`. If any of these
   are missing, the skill asks Claude to install them with your environment's package manager.
-- **`check_resume.py`** (the fact guard) reads the generated .docx and your career inventory and reports any number
-  it can't trace back. It never edits or sends anything.
+- **`check_resume.py`** (the fact guard) reads a generated .docx, `Fit Brief.md` or `Outreach.md` and your career
+  inventory, and reports any number, employer, title, date or technology it can't trace back. It never edits or
+  sends anything.
 - **Neither script makes network calls.** The only web access is Claude's own fetch tool, and only when you share a
   posting URL. Your career inventory, profile and generated files stay on your machine or in your project.
 
@@ -310,9 +314,11 @@ cd skills/generate-resume
 python3 scripts/build_docx.py templates/resume-spec.example.json /tmp/sample.docx --pdf \
   --profile templates/profile.example.json
 python3 scripts/check_resume.py /tmp/sample.docx --inventory templates/career-inventory.example.md
+python3 scripts/check_resume.py "../../tests/fixtures/outreach.example.md" --inventory templates/career-inventory.example.md
 ```
 
-After editing anything in `shared/`, run `python tools/sync_shared.py` to refresh the copies in each skill.
+After editing anything in `shared/`, or `skills/generate-resume/scripts/check_resume.py` (job-fit and outreach-blurbs
+carry copies), run `python tools/sync_shared.py` to refresh the copies in each skill.
 
 Run the tests (needs `pip install python-docx` for the end-to-end case):
 

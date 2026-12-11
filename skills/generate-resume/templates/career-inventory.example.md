@@ -6,8 +6,10 @@ own verified facts. Your real inventory must NEVER be committed to a public repo
 
 Why this file exists: it is the single source of truth. A tailored resume may select, reorder and
 rephrase what is written here, but may not add a metric, employer, title, date, team size or
-technology that is not here. `check_resume.py` enforces that by looking up every number in the
-text between the INVENTORY START / END markers below.
+technology that is not here. `check_resume.py` enforces that by looking up every number, employer, title,
+date and known technology in the text between the INVENTORY START / END markers below, and by matching each
+resume role header against that role's "Org line" and titles. Keep the "#### Title — Employer" headings and the
+`Title` / `Approved titles` / `Org line` lines in that shape so the role checks can read them.
 
 Tips
 - Write bullets the way you would defend them in an interview. If you cannot explain a number, do not list it.

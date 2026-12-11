@@ -13,6 +13,11 @@ All notable changes to this project are documented here. The format follows
   dialogs are blurred in every frame.
 
 ### Added
+- Fact guard (`check_resume.py`) now also checks employers, job titles, dates and technologies against the career
+  inventory, and requires each resume org line and the title above it to match the inventory's role entry.
+- The fact guard runs on `Fit Brief.md` and `Outreach.md` (markdown) as well as `.docx`; `job-fit` and
+  `outreach-blurbs` carry a copy of the script and run it before delivering. `--company` / `--role` let a cover
+  letter name the target employer and role.
 - `.claude-plugin/icon.png` listing icon for the Claude plugin directory.
 
 ## [0.2.0-beta.1] - 2026-11-03
