@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- `.gitattributes` pins `eol=lf` on the catch-all `* text=auto` rule, as the Claude plugin directory requires.
+- The README install demo is now an animated WebP (about 1.9 MB) instead of a 44 MB GIF, which was over the
+  directory's 5 MiB per-file limit.
+
+### Added
+- `.claude-plugin/icon.png` listing icon for the Claude plugin directory.
+
 ## [0.2.0-beta.1] - 2026-11-03
 
 ### Changed
