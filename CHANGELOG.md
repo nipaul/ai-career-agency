@@ -6,11 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### Changed
-- `.gitattributes` pins `eol=lf` on the catch-all `* text=auto` rule, as the Claude plugin directory requires.
-- The README install demo is now an animated WebP (about 0.6 MB) instead of a 44 MB GIF, which was over the
-  directory's 5 MiB per-file limit. The browser address bar, account name and everything behind the install
-  dialogs are blurred in every frame.
+## [0.2.0] - 2026-12-11
+
+First stable release of the outcome-based skills introduced in 0.2.0-beta.1. Before release, all four skills were
+run end to end on three sample postings (an AI PM, a technical PM for a developer platform, and a stale,
+truncated Product Owner posting) using the fictional example inventory.
 
 ### Added
 - Fact guard (`check_resume.py`) now also checks employers, job titles, dates and technologies against the career
@@ -19,6 +19,25 @@ All notable changes to this project are documented here. The format follows
   `outreach-blurbs` carry a copy of the script and run it before delivering. `--company` / `--role` let a cover
   letter name the target employer and role.
 - `.claude-plugin/icon.png` listing icon for the Claude plugin directory.
+
+### Fixed
+- Fact guard now checks single-digit counts that make a claim, such as "a team of 9 engineers" or a
+  "4-person team". Before, any lone digit was skipped, so an invented team size passed.
+- Fact guard now checks spelled-out numbers ("twelve clinics", "a dozen partners"). The word or its digit form
+  must appear in the inventory.
+- Keyword coverage matches a plural keyword against singular wording in the document ("dashboards" now matches
+  "dashboard", "user stories" matches "user story").
+- A year followed by a comma ("Jun 2021, Portland") is no longer reported as an unverified metric.
+- PDF conversion works on macOS and Windows: `build_docx.py` finds LibreOffice in its standard install folder when
+  `soffice` isn't on PATH, says how to install it when it's missing, and converts with its own LibreOffice profile
+  so an open LibreOffice window can't swallow the job. CI now also tests on macOS and Windows.
+
+### Changed
+- Plugin and marketplace version is now `0.2.0`.
+- `.gitattributes` pins `eol=lf` on the catch-all `* text=auto` rule, as the Claude plugin directory requires.
+- The README install demo is now an animated WebP (about 0.6 MB) instead of a 44 MB GIF, which was over the
+  directory's 5 MiB per-file limit. The browser address bar, account name and everything behind the install
+  dialogs are blurred in every frame.
 
 ## [0.2.0-beta.1] - 2026-11-03
 

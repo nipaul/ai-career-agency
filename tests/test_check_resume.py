@@ -38,6 +38,17 @@ class FactGuard(unittest.TestCase):
 
     def test_years_are_ignored(self):
         self.assertEqual(self.unverified("Jun 2021 – Present"), [])
+        self.assertEqual(self.unverified("From Jun 2021, Portland; since Mar 2016, shipping."), [])
+
+    def test_single_digit_counts_are_checked(self):
+        # 8 engineers, 4-person and 5 clinics are in the inventory; 9 engineers is not
+        self.assertEqual(self.unverified("Led a team of 8 engineers and a 4-person QA team; piloted with 5 clinics."), [])
+        self.assertEqual(self.unverified("Owned the backlog for a team of 9 engineers."), ["9"])
+        self.assertEqual(self.unverified("Shipped v2 of the API. 1 page."), [])
+
+    def test_spelled_out_numbers_are_checked(self):
+        self.assertEqual(self.unverified("Rolled out within two quarters to five clinics."), [])
+        self.assertEqual(self.unverified("Worked with twelve clinic leads."), ["twelve"])
 
     def test_only_text_between_markers_counts(self):
         with tempfile.TemporaryDirectory() as d:
@@ -53,6 +64,11 @@ class Coverage(unittest.TestCase):
                           {"must_have": ["consumer-facing", "roadmap", "A/B testing", "AI"]})
         self.assertEqual(rep["must_have"]["missing"], ["AI"])  # "AI" must not match inside "said"
         self.assertEqual(rep["must_have"]["pct"], 75)
+
+    def test_plural_keyword_matches_singular_text(self):
+        rep = cr.coverage("Built a funnel dashboard and wrote each user story against the REST API.",
+                          {"must_have": ["dashboards", "user stories", "REST APIs", "Kubernetes"]})
+        self.assertEqual(rep["must_have"]["missing"], ["Kubernetes"])
 
 
 class EndToEnd(unittest.TestCase):
