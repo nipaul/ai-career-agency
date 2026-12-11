@@ -275,7 +275,8 @@ never touches it.
 - **No hooks, MCP servers or background processes.** The plugin is four skills: Markdown instructions plus two
   Python scripts in `skills/generate-resume/scripts/`.
 - **`build_docx.py`** writes the resume and cover letter with `python-docx`, then converts them to PDF with a local
-  LibreOffice (`soffice --headless`) and checks the page count with poppler (`pdfinfo`, `pdftoppm`). If any of these
+  LibreOffice (`soffice --headless`) and checks the page count with poppler (`pdfinfo`); Claude may also render a
+  preview image with `pdftoppm`. If any of these
   are missing, the skill asks Claude to install them with your environment's package manager.
 - **`check_resume.py`** (the fact guard) reads the generated .docx and your career inventory and reports any number
   it can't trace back. It never edits or sends anything.
