@@ -141,7 +141,10 @@ LEADING_NOISE = {"a", "an", "the", "as", "our", "my", "your", "their", "his", "h
                  "previous", "previously", "while", "when", "after", "before", "currently"}
 GENERIC_TITLES = {"hiring manager", "recruiter"}
 
-EMPLOYER_CUE = re.compile(r"\b(?:at|joined)[ \t]+((?:The[ \t]+)?[A-Z][\w&'.-]*(?:[ \t]+(?:(?!I\b)[A-Z][\w&'.-]*|&|of))*)")
+# A name word may hold inner dots ("Node.js", "Co.Ltd") but never ends at one, so a name stops at a sentence end.
+NAME_WORD = r"[A-Z][\w&'-]*(?:\.[\w&'-]+)*"
+EMPLOYER_CUE = re.compile(r"\b(?:at|joined)[ \t]+((?:The[ \t]+)?" + NAME_WORD
+                          + r"(?:[ \t]+(?:(?!I\b)" + NAME_WORD + r"|&|of))*)")
 
 # Technologies the guard knows by name. Each tuple is one technology and its aliases; a document may name it only
 # if the inventory names any alias. Aliases in CASE_SENSITIVE are also ordinary English words, so they only count
@@ -326,9 +329,12 @@ ASK_DURATION = re.compile(r"\b\d{1,2}(?:-|\s+)?(?:minutes?|mins?)\b", re.I)
 
 
 def drop_ask_durations(text):
-    """'15 minutes' in 'Could we find 15 minutes for a call?' is the ask, not a career metric."""
-    return re.sub(r"[^.!?]+", lambda s: ASK_DURATION.sub(" ", s.group(0)) if ASK_SENTENCE.search(s.group(0))
-                  else s.group(0), text)
+    """'15 minutes' in 'Could we find 15 minutes for a call?' is the ask, not a career metric.
+    A sentence is an ask if it is a question or mentions a call, chat, meeting and the like."""
+    def strip(s):
+        t = s.group(0)
+        return ASK_DURATION.sub(" ", t) if t.endswith("?") or ASK_SENTENCE.search(t) else t
+    return re.sub(r"[^.!?]+[.!?]?", strip, text)
 
 
 def check_facts(text, inventory, allow=()):

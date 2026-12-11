@@ -32,6 +32,11 @@ class Employers(unittest.TestCase):
     def test_invented_employer_is_flagged(self):
         self.assertEqual(check("Previously at Google, I led payments.")["employer"], ["Google"])
 
+    def test_employer_name_stops_at_sentence_end(self):
+        text = "I shipped v2 of the REST API, adopted by 60 partner integrations at Brightline Software. Open to connecting?"
+        self.assertEqual(check(text)["employer"], [])
+        self.assertEqual(check("I was at Google. Then Harbor Health.")["employer"], ["Google"])
+
     def test_target_company_is_allowed(self):
         self.assertEqual(check("I'd love to bring this to the team at Acme Health.", ["Acme Health"])["employer"], [])
         self.assertEqual(check("I'd love to bring this to the team at Acme Health.")["employer"], ["Acme Health"])
@@ -138,6 +143,7 @@ class Markdown(unittest.TestCase):
 
     def test_ask_duration_is_not_a_metric(self):
         self.assertEqual(check("Could we find 15\nminutes for a call?")["metric"], [])
+        self.assertEqual(check("Would you have 15 minutes next week?")["metric"], [])
         self.assertEqual(check("Cut onboarding to 15 minutes.")["metric"], ["15"])
 
 
