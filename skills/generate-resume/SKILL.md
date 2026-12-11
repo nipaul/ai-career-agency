@@ -22,7 +22,7 @@ Paths are relative to this skill's folder. Use the skill's base directory when r
 | `references/playbook.md` | Length, bullet craft, profile formula, titles, ATS rules, pre-ship checks |
 | `references/cover-letter.md` | Cover letter template |
 | `scripts/build_docx.py` | Builds the .docx (and .pdf) from a JSON spec |
-| `scripts/check_resume.py` | Fact guard (every metric must trace to the inventory) and keyword coverage |
+| `scripts/check_resume.py` | Fact guard (every metric, employer, title, date and technology must trace to the inventory) and keyword coverage |
 | `templates/resume-spec.example.json` | Example spec for `build_docx.py` |
 | `templates/career-inventory.example.md`, `templates/profile.example.json` | Blank annotated inventory and profile |
 
@@ -66,14 +66,16 @@ consistent with it.
    `${CLAUDE_SKILL_DIR}` is this skill's folder in Claude Code and Cowork. In chat on claude.ai the skill is copied
    into the sandbox, so use the path relative to this file, `scripts/build_docx.py`.
    Then fix three kinds of problems:
-   - **UNVERIFIED metrics:** every number must trace to the inventory. Remove the number or correct it.
+   - **UNVERIFIED lines:** every metric, employer, title, date and technology must trace to the inventory, and
+     each role's org line must match the inventory's `Org line` exactly. Remove the fact or correct it.
    - **Must-have coverage under about 80%:** reword a bullet only where it stays true.
    - **Pages over budget:** use the trimming order in the playbook, section 3.
 
    Look at page 1 before you hand anything over. Layout problems (an orphaned role header, a lonely last line) only
    show up visually.
 6. **Cover letter** (if requested): follow `references/cover-letter.md`, built with the same script, and run the
-   fact guard on it too.
+   fact guard on it too, adding `--company "<Company>" --role "<Role>"` so the letter may name the target employer
+   and role.
 7. **Deliver** the files (see `references/common.md` for folder and naming), then reply in chat with:
    - where the files are and which version is newest
    - the must-have keyword coverage and any real gaps the resume doesn't cover

@@ -252,8 +252,10 @@ anything you may have edited or sent.
 
 - **Select and phrase, never invent.** The agent may reorder, merge and reword your bullets to echo the posting. It
   may not add a metric, employer, title, date, team size or technology.
-- **Fact guard.** `check_resume.py` extracts every metric-like token from the finished document and looks it up in
-  your inventory. Anything missing is reported as `UNVERIFIED` and must be fixed before delivery.
+- **Fact guard.** `check_resume.py` extracts every metric, employer, job title, date and known technology from the
+  finished resume, cover letter, `Fit Brief.md` or `Outreach.md` and looks it up in your inventory. Resume role
+  headers must match the inventory's org lines and approved titles. Anything missing is reported as `UNVERIFIED`
+  and must be fixed before delivery.
 - **Gaps are named, not hidden.** If the posting asks for something you haven't done, the fit brief says so and
   suggests honest framing and interview prep.
 - **Decisions beat old resumes.** When two of your resumes disagree (a title, a date, a figure), you record the
@@ -297,9 +299,11 @@ cd skills/generate-resume
 python3 scripts/build_docx.py templates/resume-spec.example.json /tmp/sample.docx --pdf \
   --profile templates/profile.example.json
 python3 scripts/check_resume.py /tmp/sample.docx --inventory templates/career-inventory.example.md
+python3 scripts/check_resume.py "../../tests/fixtures/outreach.example.md" --inventory templates/career-inventory.example.md
 ```
 
-After editing anything in `shared/`, run `python tools/sync_shared.py` to refresh the copies in each skill.
+After editing anything in `shared/`, or `skills/generate-resume/scripts/check_resume.py` (job-fit and outreach-blurbs
+carry copies), run `python tools/sync_shared.py` to refresh the copies in each skill.
 
 Run the tests (needs `pip install python-docx` for the end-to-end case):
 

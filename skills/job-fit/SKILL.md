@@ -18,6 +18,7 @@ Paths are relative to this skill's folder.
 | `references/common.md` | **Read first.** Finding the user's data, posting checks, output folder, truthfulness rules |
 | `references/posting-analysis.md` | How to read a posting and pick the archetype |
 | `references/fit-brief.md` | Template for `Fit Brief.md` |
+| `scripts/check_resume.py` | Fact guard: every metric, employer, title, date and technology must trace to the inventory |
 | `templates/career-inventory.example.md`, `templates/profile.example.json` | Used only for first-run setup |
 
 ## Workflow
@@ -34,6 +35,12 @@ Paths are relative to this skill's folder.
    keyword coverage by checking each keyword against the inventory text.
 4. **Write `Fit Brief.md`** using `references/fit-brief.md`, in the posting's folder (create the folder and
    `job-posting.txt` if new). Skip the file only if the user wants a chat-only answer.
+   Then run the fact guard on it and fix every UNVERIFIED line (gaps belong in the gaps table, not in claims):
+   ```bash
+   python3 ${CLAUDE_SKILL_DIR}/scripts/check_resume.py "<posting folder>/Fit Brief.md" --inventory "<data folder>/career-inventory.md"
+   ```
+   The guard skips the sections that describe the posting ("What they're really hiring for", "Gaps", "Keyword
+   coverage") and the Requirement column of the evidence table. In chat on claude.ai use `scripts/check_resume.py`.
 5. **Reply in chat** with:
    - the verdict first: match rating (Strong / Good / Stretch) and whether and how to apply (cold, referral, direct
      note to the hiring manager, or skip)
