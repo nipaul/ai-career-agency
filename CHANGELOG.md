@@ -28,6 +28,9 @@ truncated Product Owner posting) using the fictional example inventory.
 - Keyword coverage matches a plural keyword against singular wording in the document ("dashboards" now matches
   "dashboard", "user stories" matches "user story").
 - A year followed by a comma ("Jun 2021, Portland") is no longer reported as an unverified metric.
+- PDF conversion works on macOS and Windows: `build_docx.py` finds LibreOffice in its standard install folder when
+  `soffice` isn't on PATH, says how to install it when it's missing, and converts with its own LibreOffice profile
+  so an open LibreOffice window can't swallow the job. CI now also tests on macOS and Windows.
 
 ### Changed
 - Plugin and marketplace version is now `0.2.0`.
