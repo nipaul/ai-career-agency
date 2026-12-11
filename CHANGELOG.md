@@ -8,8 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 - `.gitattributes` pins `eol=lf` on the catch-all `* text=auto` rule, as the Claude plugin directory requires.
-- The README install demo is now an animated WebP (about 1.9 MB) instead of a 44 MB GIF, which was over the
-  directory's 5 MiB per-file limit.
+- The README install demo is now an animated WebP (about 0.6 MB) instead of a 44 MB GIF, which was over the
+  directory's 5 MiB per-file limit. The browser address bar, account name and everything behind the install
+  dialogs are blurred in every frame.
 
 ### Added
 - `.claude-plugin/icon.png` listing icon for the Claude plugin directory.
