@@ -26,6 +26,7 @@ truncated Product Owner posting) using the fictional example inventory.
   must appear in the inventory.
 - Keyword coverage matches a plural keyword against singular wording in the document ("dashboards" now matches
   "dashboard", "user stories" matches "user story").
+- A year followed by a comma ("Jun 2021, Portland") is no longer reported as an unverified metric.
 
 ### Changed
 - Plugin and marketplace version is now `0.2.0`.

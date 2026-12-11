@@ -38,6 +38,7 @@ class FactGuard(unittest.TestCase):
 
     def test_years_are_ignored(self):
         self.assertEqual(self.unverified("Jun 2021 – Present"), [])
+        self.assertEqual(self.unverified("From Jun 2021, Portland; since Mar 2016, shipping."), [])
 
     def test_single_digit_counts_are_checked(self):
         # 8 engineers, 4-person and 5 clinics are in the inventory; 9 engineers is not

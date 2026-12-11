@@ -103,7 +103,7 @@ def metric_tokens(text):
     toks = set()
     text = NOT_METRICS.sub(" ", text)
     for m in METRIC.finditer(text):
-        tok = m.group(0).strip()
+        tok = m.group(0).strip().rstrip(",")  # "2014," or "9," at the end of a clause
         digits = re.sub(r"\D", "", tok)
         if not digits:
             continue
@@ -114,7 +114,7 @@ def metric_tokens(text):
             # A lone digit is usually a list count or part of a name ("v2"), but "9 engineers" or a
             # "4-person team" is a claim: treat it as a metric when a word follows it.
             before = text[max(0, m.start() - 1):m.start()]
-            if before.isalpha() or not COUNT_FOLLOWS.match(text, m.start() + len(m.group(0).rstrip())):
+            if before.isalpha() or not COUNT_FOLLOWS.match(text, m.start() + len(m.group(0).rstrip().rstrip(","))):
                 continue
         toks.add(tok)
     return toks
