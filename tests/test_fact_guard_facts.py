@@ -118,7 +118,7 @@ class Markdown(unittest.TestCase):
 
     def test_invented_facts_in_outreach_are_caught(self):
         raw = (FIXTURES / "outreach.example.md").read_text(encoding="utf-8")
-        raw += ("\n## Follow-up\nQuick follow-up: at Stripe I was Principal Product Manager from Jan 2014 on, "
+        raw += ("\n## Follow-up\nQuick follow-up: at Stripe I was Principal Product Manager from Jan 2014, "
                 "shipping Kafka pipelines that lifted revenue 73%.\n")
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "Outreach.md"
