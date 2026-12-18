@@ -10,7 +10,7 @@ team, while staying strictly truthful and consistent with the resume. A reader c
 resume, and an interviewer probes every number in both.
 
 This skill produces the letter only. The resume, the fit assessment and outreach messages are separate skills
-(`generate-resume`, `check-fit`, `outreach-blurbs`).
+(`write-resume`, `check-fit`, `write-outreach`).
 
 ## Bundled files
 
@@ -62,6 +62,6 @@ Paths are relative to this skill's folder. Use the skill's base directory when r
    - where the files are, and which version is newest
    - the one-line angle the letter takes, and the proof points it uses
    - any posting problems (stale, closed, truncated)
-   - what to run next if useful: `outreach-blurbs` (and `check-fit` if no brief exists)
+   - what to run next if useful: `write-outreach` (and `check-fit` if no brief exists)
 
 Follow the truthfulness and inventory-update rules in `references/common.md`.

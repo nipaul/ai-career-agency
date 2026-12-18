@@ -76,9 +76,9 @@ class Build(unittest.TestCase):
 
 class Split(unittest.TestCase):
     def test_resume_skill_no_longer_owns_the_cover_letter(self):
-        text = (ROOT / "skills" / "generate-resume" / "SKILL.md").read_text(encoding="utf-8")
+        text = (ROOT / "skills" / "write-resume" / "SKILL.md").read_text(encoding="utf-8")
         self.assertNotIn("references/cover-letter.md", text)
-        self.assertFalse((ROOT / "skills" / "generate-resume" / "references" / "cover-letter.md").exists())
+        self.assertFalse((ROOT / "skills" / "write-resume" / "references" / "cover-letter.md").exists())
 
     def test_packet_runs_the_letter_skill(self):
         text = (ROOT / "skills" / "generate-job-packet" / "SKILL.md").read_text(encoding="utf-8")

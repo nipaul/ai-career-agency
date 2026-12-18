@@ -12,7 +12,7 @@ becomes a wrong number in front of a recruiter.
 Think of a notary: the user brings documents, and nothing is stamped until the user has confirmed it. Your job is
 to extract, organize and ask. It is never to guess, merge two versions or "pick the likelier one".
 
-This skill owns the inventory. The other skills (`check-fit`, `generate-resume`, `outreach-blurbs`,
+This skill owns the inventory. The other skills (`check-fit`, `write-resume`, `write-outreach`,
 `generate-job-packet`) only read it.
 
 ## Bundled files

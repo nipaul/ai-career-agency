@@ -1,6 +1,6 @@
 ---
 name: generate-job-packet
-description: "Generates the full job packet for a posting by chaining the check-fit, generate-resume, write-cover-letter and outreach-blurbs skills: a scored fit brief (HTML), tailored resume, cover letter, outreach messages and interview prep stories. Use whenever the user shares a job description or posting URL and wants everything for the application and the interview at once."
+description: "Generates the full job packet for a posting by chaining the check-fit, write-resume, write-cover-letter and write-outreach skills: a scored fit brief (HTML), tailored resume, cover letter, outreach messages and interview prep stories. Use whenever the user shares a job description or posting URL and wants everything for the application and the interview at once."
 ---
 
 # Generate job packet
@@ -13,19 +13,19 @@ The packet for one posting holds, all in one folder:
 | Piece | File | Made by |
 |---|---|---|
 | Fit score, gaps, keyword coverage, interview stories | `Fit Brief.html` (and `Fit Brief.md` on request) | `check-fit` |
-| Resume | `.docx` + `.pdf` | `generate-resume` |
+| Resume | `.docx` + `.pdf` | `write-resume` |
 | Cover letter | `.docx` + `.pdf` | `write-cover-letter` |
-| Outreach messages | `Outreach.md` | `outreach-blurbs` |
+| Outreach messages | `Outreach.md` | `write-outreach` |
 
 Switches (anywhere in the user's message, alone or combined; plain words work too):
 
 | Switch | Runs |
 |---|---|
-| (none) or `all` | `check-fit`, then `generate-resume`, then `write-cover-letter`, then `outreach-blurbs` |
+| (none) or `all` | `check-fit`, then `write-resume`, then `write-cover-letter`, then `write-outreach` |
 | `fit` | `check-fit` only |
-| `r` | `generate-resume`, resume only |
+| `r` | `write-resume`, resume only |
 | `cl` | `write-cover-letter` only |
-| `out` | `outreach-blurbs` only |
+| `out` | `write-outreach` only |
 | `md` | Also keep `Fit Brief.md` next to `Fit Brief.html` (otherwise only the HTML is kept) |
 
 ## Steps
@@ -34,9 +34,9 @@ Switches (anywhere in the user's message, alone or combined; plain words work to
    (`Fit Brief.html`, plus `Fit Brief.md` if the user asked for it) and `keywords.json` in the posting folder.
    Show the fit score and verdict. If the recommendation is "skip", or the score is below 60 (Stretch), say so
    and ask whether to continue before spending effort on documents.
-2. Invoke `generate-resume`. It reuses the posting folder, `keywords.json` and the fit brief.
+2. Invoke `write-resume`. It reuses the posting folder, `keywords.json` and the fit brief.
 3. Invoke `write-cover-letter`. It reuses the resume's lead proof point and title, and the fit brief's gaps.
-4. Invoke `outreach-blurbs`. It reuses the same folder and the same proof point as the resume and letter.
+4. Invoke `write-outreach`. It reuses the same folder and the same proof point as the resume and letter.
 5. Finish with one chat summary: the fit score and verdict, posting problems, the 2–3 main gaps, and where the
    files are.
 

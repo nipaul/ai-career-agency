@@ -65,10 +65,10 @@ readable, for example `Acme - Senior PM (Payments)`. Every skill, on every run f
   (`... (Acme) v2.docx`, then `v3`), and say in chat which version is newest.
 
 Files the skills write there (`<Name>` comes from `profile.json`):
-- `<Name> - <Role> (<Company>).docx` and `.pdf`: the resume (generate-resume)
+- `<Name> - <Role> (<Company>).docx` and `.pdf`: the resume (write-resume)
 - `<Name> - Cover Letter (<Company>).docx` and `.pdf` (write-cover-letter)
 - `Fit Brief.html` (the default) and `keywords.json` (check-fit); `Fit Brief.md` too when the user asks for Markdown
-- `Outreach.md` (outreach-blurbs)
+- `Outreach.md` (write-outreach)
 - `job-posting.txt`
 
 Put the folder under the user's `jobs_folder` from `profile.json`. If that isn't set, ask once where applications

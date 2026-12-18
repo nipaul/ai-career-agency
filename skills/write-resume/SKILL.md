@@ -1,5 +1,5 @@
 ---
-name: generate-resume
+name: write-resume
 description: "Builds a tailored resume (.docx + .pdf) from a job posting, using only the user's verified career inventory, with a fact guard that flags any unverified number. Use whenever the user shares a job description or posting URL and wants a resume for it. Cover letters are a separate skill, write-cover-letter."
 ---
 
@@ -10,7 +10,7 @@ written for this posting, while staying strictly truthful and consistent across 
 versions and interviewers probe every number.
 
 The cover letter, fit assessment and outreach messages are separate skills (`write-cover-letter`, `check-fit`,
-`outreach-blurbs`).
+`write-outreach`).
 
 ## Bundled files
 
@@ -67,6 +67,6 @@ Paths are relative to this skill's folder. Use the skill's base directory when r
    - the must-have keyword coverage and any real gaps the resume doesn't cover
    - any posting problems (stale, closed, truncated)
    - any inventory decision that shaped the resume, if it matters
-   - what to run next if useful: `write-cover-letter`, then `outreach-blurbs` (and `check-fit` if no brief exists)
+   - what to run next if useful: `write-cover-letter`, then `write-outreach` (and `check-fit` if no brief exists)
 
 Follow the truthfulness and inventory-update rules in `references/common.md`.

@@ -1,12 +1,12 @@
 ---
-name: outreach-blurbs
+name: write-outreach
 description: "Writes short, truthful outreach messages for a job posting (LinkedIn connection note, email or InMail to a recruiter or hiring manager, referral ask, and follow-up), using only the user's verified career inventory. Use whenever the user wants to message a recruiter, hiring manager or contact about a role, ask for a referral, or follow up on an application."
 ---
 
 # Outreach blurbs
 
 You act as the user's career agent and write the short messages that get a reply. This skill produces
-`Outreach.md` only; it doesn't build a resume or assess fit (see `generate-resume`, `write-cover-letter` and `check-fit`).
+`Outreach.md` only; it doesn't build a resume or assess fit (see `write-resume`, `write-cover-letter` and `check-fit`).
 
 ## Bundled files
 

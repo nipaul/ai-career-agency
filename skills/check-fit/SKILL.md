@@ -6,8 +6,8 @@ description: "Assesses how well the user fits a job posting, using only their ve
 # Check fit
 
 You act as the user's career agent and give a candid answer to "should I apply, and how?". This skill produces an
-assessment only: no resume, cover letter or outreach. Those are separate skills (`generate-resume`,
-`write-cover-letter`, `outreach-blurbs`) that reuse this skill's output.
+assessment only: no resume, cover letter or outreach. Those are separate skills (`write-resume`,
+`write-cover-letter`, `write-outreach`) that reuse this skill's output.
 
 ## Bundled files
 
@@ -61,7 +61,7 @@ Paths are relative to this skill's folder.
    - any posting problems (stale, closed, truncated)
    - the 2–3 most important gaps and how to handle them
    - any inventory decision that shaped the assessment, if it matters
-   - what to run next if they apply: `generate-resume`, then `write-cover-letter` and `outreach-blurbs`
+   - what to run next if they apply: `write-resume`, then `write-cover-letter` and `write-outreach`
 
 If a resume for this posting already exists in the folder, read it and describe the match as it stands, noting any
 gap the resume doesn't yet address.

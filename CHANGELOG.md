@@ -6,14 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed (breaking)
+- Renamed two skills so every skill is named for its outcome. Update any saved prompts or slash commands:
+
+  | Old | New |
+  |---|---|
+  | `generate-resume` | `write-resume` |
+  | `outreach-blurbs` | `write-outreach` |
+
+  Together with the 0.3.0 renames, the set is `setup-inventory`, `check-fit`, `write-resume`, `write-cover-letter`,
+  `write-outreach` and `generate-job-packet`. Nothing else about the two skills changed.
+
 ### Added
-- `write-cover-letter` skill, split out of `generate-resume`. It writes a one-page letter (.docx + .pdf) that reuses
+- `write-cover-letter` skill, split out of `write-resume`. It writes a one-page letter (.docx + .pdf) that reuses
   the resume's lead proof point and title and the fit brief's gaps, takes the "why this team" reason only from the
   posting, the user or a matching fetched page (never invented), and runs the fact guard with the target company and
   role allowed. Ships a ~290-word example spec that its own tests hold to the 250-350 word rule.
 
 ### Changed (breaking)
-- `generate-resume` now produces the resume only; its `cl` and `all` switches are gone. Ask `write-cover-letter` for
+- `write-resume` now produces the resume only; its `cl` and `all` switches are gone. Ask `write-cover-letter` for
   the letter. `generate-job-packet` still produces both (it runs the new skill as its third step), and its `cl`
   switch now runs `write-cover-letter` alone.
 

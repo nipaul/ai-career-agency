@@ -17,20 +17,20 @@ SKILLS = ROOT / "skills"
 
 # source (under shared/) -> (destination under each skill, skills that carry it)
 SYNC = {
-    "common.md": ("references/common.md", ["check-fit", "outreach-blurbs", "generate-resume", "setup-inventory", "write-cover-letter"]),
-    "posting-analysis.md": ("references/posting-analysis.md", ["check-fit", "outreach-blurbs", "generate-resume", "write-cover-letter"]),
+    "common.md": ("references/common.md", ["check-fit", "write-outreach", "write-resume", "setup-inventory", "write-cover-letter"]),
+    "posting-analysis.md": ("references/posting-analysis.md", ["check-fit", "write-outreach", "write-resume", "write-cover-letter"]),
     "templates/career-inventory.example.md": ("templates/career-inventory.example.md",
-                                               ["check-fit", "outreach-blurbs", "generate-resume", "setup-inventory", "write-cover-letter"]),
+                                               ["check-fit", "write-outreach", "write-resume", "setup-inventory", "write-cover-letter"]),
     "templates/profile.example.json": ("templates/profile.example.json",
-                                        ["check-fit", "outreach-blurbs", "generate-resume", "setup-inventory", "write-cover-letter"]),
+                                        ["check-fit", "write-outreach", "write-resume", "setup-inventory", "write-cover-letter"]),
 }
 
 # Files owned by one skill that other skills also carry: source under skills/ -> (destination, skills).
-# The fact guard is edited in generate-resume. check-fit and outreach-blurbs run it on Fit Brief.md and Outreach.md;
-# setup-inventory reuses its role parser. build_docx.py is also edited in generate-resume; write-cover-letter builds with it.
+# The fact guard is edited in write-resume. check-fit and write-outreach run it on Fit Brief.md and Outreach.md;
+# setup-inventory reuses its role parser. build_docx.py is also edited in write-resume; write-cover-letter builds with it.
 SKILL_COPIES = {
-    "generate-resume/scripts/check_resume.py": ("scripts/check_resume.py", ["check-fit", "outreach-blurbs", "setup-inventory", "write-cover-letter"]),
-    "generate-resume/scripts/build_docx.py": ("scripts/build_docx.py", ["write-cover-letter"]),
+    "write-resume/scripts/check_resume.py": ("scripts/check_resume.py", ["check-fit", "write-outreach", "setup-inventory", "write-cover-letter"]),
+    "write-resume/scripts/build_docx.py": ("scripts/build_docx.py", ["write-cover-letter"]),
 }
 
 

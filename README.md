@@ -16,9 +16,9 @@ isn't in your inventory, and a script checks that before anything ships.
 > |---|---|
 > | `setup-inventory` | Start here: build, update or review your career inventory and profile, confirming every fact with you |
 > | `check-fit` | Should I apply? A 0-100 fit score with its breakdown, gaps, keyword coverage and interview stories (`Fit Brief.html`) |
-> | `generate-resume` | Tailored resume (`.docx` + `.pdf`) with the fact guard |
+> | `write-resume` | Tailored resume (`.docx` + `.pdf`) with the fact guard |
 > | `write-cover-letter` | One-page cover letter (`.docx` + `.pdf`) that uses the same proof points as the resume, with the fact guard |
-> | `outreach-blurbs` | LinkedIn note, recruiter / hiring-manager email, referral ask and follow-up (`Outreach.md`) |
+> | `write-outreach` | LinkedIn note, recruiter / hiring-manager email, referral ask and follow-up (`Outreach.md`) |
 > | `generate-job-packet` | The full packet for a posting (fit brief, resume, cover letter, outreach, interview prep): runs all three in order |
 
 ## What you get per job posting
@@ -77,7 +77,7 @@ same account).
 2. Select **Add**, then **Add marketplace**.
 3. Enter `nipaul/ai-career-agency` and confirm.
 4. Find **career-agency** in the list (open **Discover** if it isn't shown) and select **Add** or **Install**.
-5. Open the plugin and check its **Skills** tab lists `setup-inventory`, `check-fit`, `generate-resume`, `write-cover-letter`, `outreach-blurbs` and `generate-job-packet`.
+5. Open the plugin and check its **Skills** tab lists `setup-inventory`, `check-fit`, `write-resume`, `write-cover-letter`, `write-outreach` and `generate-job-packet`.
 
 ![Installing the career-agency plugin from the claude.ai interface](assets/ai-career-agency-install.webp)
 
@@ -119,10 +119,10 @@ If your organization blocks plugin uploads but allows skills:
 
 1. Turn on code execution (see *Before you start*).
 2. **Customize > Skills > Upload skill** (or **Settings > Capabilities > Skills > Upload skill**), and choose
-   the zip for the skill you want (for example `generate-resume-skill.zip`) from `python tools/package.py`. The `generate-job-packet` orchestrator only chains the other skills, so use the plugin if you want it.
+   the zip for the skill you want (for example `write-resume-skill.zip`) from `python tools/package.py`. The `generate-job-packet` orchestrator only chains the other skills, so use the plugin if you want it.
 3. Turn the skill on in the list.
 
-The zip must contain the skill folder itself at the top level (for example `generate-resume/SKILL.md`). The packaging script
+The zip must contain the skill folder itself at the top level (for example `write-resume/SKILL.md`). The packaging script
 guarantees that. If you zip it by hand, zip the folder, not the files inside it.
 
 > **Private repository?** For a marketplace you add yourself, public GitHub repositories work directly. For a
@@ -197,7 +197,7 @@ current directory, then `~/.career-agency/`.
 ### Part 3: Use it
 
 Describe the task, or pick the skill yourself. Type `/` in the message box and choose
-**`career-agency:setup-inventory`**, **`career-agency:check-fit`**, **`career-agency:generate-resume`**, **`career-agency:write-cover-letter`**, **`career-agency:outreach-blurbs`** or **`career-agency:generate-job-packet`** for the full package (Claude Code: `/career-agency:check-fit` and so on).
+**`career-agency:setup-inventory`**, **`career-agency:check-fit`**, **`career-agency:write-resume`**, **`career-agency:write-cover-letter`**, **`career-agency:write-outreach`** or **`career-agency:generate-job-packet`** for the full package (Claude Code: `/career-agency:check-fit` and so on).
 
 Examples:
 
@@ -224,7 +224,7 @@ anything you may have edited or sent.
 
 ### Check that it works
 
-1. **Customize > Plugins** lists *career-agency*, and its **Skills** tab shows `setup-inventory`, `check-fit`, `generate-resume`, `write-cover-letter`, `outreach-blurbs` and `generate-job-packet`.
+1. **Customize > Plugins** lists *career-agency*, and its **Skills** tab shows `setup-inventory`, `check-fit`, `write-resume`, `write-cover-letter`, `write-outreach` and `generate-job-packet`.
 2. **Customize > Skills** shows the skill toggled on.
 3. Type `/` in a chat and the six `career-agency:` skills appear in the menu.
 4. Say *"Set up my career inventory"* with no files attached. The agent should ask for your resumes. That
@@ -235,7 +235,7 @@ anything you may have edited or sent.
 | Symptom | Likely cause and fix |
 |---|---|
 | Plugins or Skills missing from **Customize** | You're on the Free plan, or your organization has them off. Ask an Owner. |
-| Skill upload is rejected | The zip has `SKILL.md` at its root instead of inside its skill folder (for example `generate-resume/`), or the folder name doesn't match the skill name. Rebuild with `python tools/package.py`. |
+| Skill upload is rejected | The zip has `SKILL.md` at its root instead of inside its skill folder (for example `write-resume/`), or the folder name doesn't match the skill name. Rebuild with `python tools/package.py`. |
 | Plugin upload is rejected | The archive must contain exactly one `.claude-plugin/plugin.json`. Use the packaged zip. |
 | The agent builds nothing, or says it can't run scripts | Turn on **Code execution and file creation** in Settings > Capabilities. |
 | *"Career inventory not found"* | The agent can't see your files. In chat, add them to the Project's knowledge or attach them; in Cowork, choose the folder that holds them; in Claude Code, set `CAREER_AGENCY_HOME`. |
@@ -283,9 +283,9 @@ never touches it.
 ### What the plugin runs and connects to
 
 - **No hooks, MCP servers or background processes.** The plugin is six skills: Markdown instructions plus
-  Python scripts: `build_docx.py`, `check_resume.py`, `render_brief.py` and `check_inventory.py` (`check-fit` and `outreach-blurbs` carry their own copy of
+  Python scripts: `build_docx.py`, `check_resume.py`, `render_brief.py` and `check_inventory.py` (`check-fit` and `write-outreach` carry their own copy of
   `check_resume.py`).
-- **`build_docx.py`** (`generate-resume` and `write-cover-letter` each carry a copy) writes the resume and cover letter with `python-docx`, then converts them to PDF with a local
+- **`build_docx.py`** (`write-resume` and `write-cover-letter` each carry a copy) writes the resume and cover letter with `python-docx`, then converts them to PDF with a local
   LibreOffice (`soffice --headless`) and checks the page count with poppler (`pdfinfo`); Claude may also render a
   preview image with `pdftoppm`. If any of these
   are missing, the skill asks Claude to install them with your environment's package manager.
@@ -312,8 +312,8 @@ sessions. Everything here is plain text and Python you can read before installin
 skills/
   setup-inventory/       build / update / review the inventory: SKILL.md, references/ (interview-guide.md), scripts/ (check_inventory.py)
   check-fit/             fit score + brief: SKILL.md, references/ (fit-brief.md), scripts/ (render_brief.py, check_resume.py)
-  outreach-blurbs/       outreach messages: SKILL.md, references/ (outreach-templates.md)
-  generate-resume/       resume: SKILL.md, references/, scripts/ (build_docx.py, check_resume.py), templates/
+  write-outreach/       outreach messages: SKILL.md, references/ (outreach-templates.md)
+  write-resume/       resume: SKILL.md, references/, scripts/ (build_docx.py, check_resume.py), templates/
   write-cover-letter/    cover letter: SKILL.md, references/ (cover-letter.md), scripts/, templates/ (cover-letter-spec.example.json)
   generate-job-packet/   orchestrator that chains the four skills into one packet
 shared/                  source of the text every skill carries a copy of (common.md, posting-analysis.md, templates/)
@@ -325,14 +325,14 @@ tools/package.py         builds the upload zips in dist/
 
 ```bash
 # Build a sample resume from the fictional data
-cd skills/generate-resume
+cd skills/write-resume
 python3 scripts/build_docx.py templates/resume-spec.example.json /tmp/sample.docx --pdf \
   --profile templates/profile.example.json
 python3 scripts/check_resume.py /tmp/sample.docx --inventory templates/career-inventory.example.md
 python3 scripts/check_resume.py "../../tests/fixtures/outreach.example.md" --inventory templates/career-inventory.example.md
 ```
 
-After editing anything in `shared/`, or `skills/generate-resume/scripts/check_resume.py` (check-fit and outreach-blurbs
+After editing anything in `shared/`, or `skills/write-resume/scripts/check_resume.py` (check-fit and write-outreach
 carry copies), run `python tools/sync_shared.py` to refresh the copies in each skill.
 
 Run the tests (needs `pip install python-docx` for the end-to-end case):
