@@ -105,6 +105,18 @@ class Profile(unittest.TestCase):
         self.assertTrue(any("jobs_folder" in w for w in warns))
 
 
+    def test_partly_edited_example_profile_is_still_flagged(self):
+        edited = dict(GOOD_PROFILE, contact=[{"label": "Email", "text": "jordan.avery@example.com", "url": None}])
+        self.assertTrue(any("fictional" in e for e in ci.check_profile(json.dumps(edited))[0]))
+        renamed_only = {"name": "Jordan Avery", "contact": GOOD_PROFILE["contact"]}
+        self.assertTrue(any("fictional" in e for e in ci.check_profile(json.dumps(renamed_only))[0]))
+
+    def test_real_address_that_resembles_the_example_is_not_flagged(self):
+        own = dict(GOOD_PROFILE, contact=[{"label": "Email", "text": "sam@example.com.au", "url": None},
+                                          {"label": "Site", "text": "notexample.com", "url": None}])
+        self.assertEqual(ci.check_profile(json.dumps(own)), ([], []))
+
+
 class Cli(unittest.TestCase):
     def run_cli(self, inventory, profile):
         with tempfile.TemporaryDirectory() as d:

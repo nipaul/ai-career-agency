@@ -24,6 +24,10 @@ import check_resume as cr  # noqa: E402  (a synced copy of the fact guard; share
 PLACEHOLDER = re.compile(r"\b(?:TODO|TBD|FIXME|UNCONFIRMED|CONFIRM ME)\b|\?\?\?|\bX{2,}\s*%|\[\s*confirm[^\]]*\]|<[A-Z][A-Za-z ]+>", re.I)
 EXAMPLE_MARKERS = ("Jordan Avery", "jordan.avery", "Harbor Health Systems", "Brightline Software", "Cedar & Co")
 MONTHS = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
+# Exact values from templates/profile.example.json. Compared for equality (not as substrings), so a real address
+# that merely resembles them is fine.
+EXAMPLE_PROFILE_VALUES = {"jordan avery", "jordan.avery@example.com", "mailto:jordan.avery@example.com", "555-0100",
+                          "https://www.linkedin.com/in/jordan-avery-example", "https://github.com/jordan-avery-example"}
 TAG = re.compile(r"\[([A-Za-z][A-Za-z0-9_-]*)\]")
 
 
@@ -150,8 +154,10 @@ def check_profile(raw):
         for i, c in enumerate(contact):
             if not isinstance(c, dict) or not str(c.get("text", "")).strip():
                 errors.append(f"contact entry {i + 1} needs a \"text\" value")
-    if "example.com" in raw or "Jordan Avery" in raw or "555-0100" in raw:
-        errors.append("profile.json still contains the fictional example contact details")
+    values = [data.get("name")] + [v for c in (contact if isinstance(contact, list) else []) if isinstance(c, dict)
+                                    for v in (c.get("text"), c.get("url"))]
+    if any(str(v).strip().lower() in EXAMPLE_PROFILE_VALUES for v in values if v):
+        errors.append("profile.json still contains the fictional example name or contact details")
     if not str(data.get("jobs_folder", "")).strip():
         warnings.append("no \"jobs_folder\": the agent will ask where to save applications on every run")
     return errors, warnings
