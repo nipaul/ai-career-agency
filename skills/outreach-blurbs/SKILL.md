@@ -6,7 +6,7 @@ description: "Writes short, truthful outreach messages for a job posting (Linked
 # Outreach blurbs
 
 You act as the user's career agent and write the short messages that get a reply. This skill produces
-`Outreach.md` only; it doesn't build a resume or assess fit (see `generate-resume` and `check-fit`).
+`Outreach.md` only; it doesn't build a resume or assess fit (see `generate-resume`, `write-cover-letter` and `check-fit`).
 
 ## Bundled files
 

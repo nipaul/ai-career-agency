@@ -16,7 +16,8 @@ isn't in your inventory, and a script checks that before anything ships.
 > |---|---|
 > | `setup-inventory` | Start here: build, update or review your career inventory and profile, confirming every fact with you |
 > | `check-fit` | Should I apply? A 0-100 fit score with its breakdown, gaps, keyword coverage and interview stories (`Fit Brief.html`) |
-> | `generate-resume` | Tailored resume and cover letter (`.docx` + `.pdf`) with the fact guard |
+> | `generate-resume` | Tailored resume (`.docx` + `.pdf`) with the fact guard |
+> | `write-cover-letter` | One-page cover letter (`.docx` + `.pdf`) that uses the same proof points as the resume, with the fact guard |
 > | `outreach-blurbs` | LinkedIn note, recruiter / hiring-manager email, referral ask and follow-up (`Outreach.md`) |
 > | `generate-job-packet` | The full packet for a posting (fit brief, resume, cover letter, outreach, interview prep): runs all three in order |
 
@@ -29,7 +30,7 @@ isn't in your inventory, and a script checks that before anything ships.
 | Fit brief | `Fit Brief.html`: a 0-100 fit score at the top with a five-part breakdown, then gaps, keyword coverage and interview stories. Say "also give me the markdown" to get `Fit Brief.md` alongside |
 | Outreach | A LinkedIn note and a short email for the recruiter or hiring manager (`Outreach.md`) |
 
-Ask for the whole package with `generate-job-packet`, or run one skill. The switches `r` (resume), `cl` (cover letter), `fit` (should I apply?) and `out` (outreach) still work with `generate-job-packet`, and `md` keeps the Markdown fit brief next to the HTML.
+Ask for the whole package with `generate-job-packet`, or run one skill. The switches `r` (resume), `cl` (cover letter, now its own skill), `fit` (should I apply?) and `out` (outreach) still work with `generate-job-packet`, and `md` keeps the Markdown fit brief next to the HTML.
 
 ---
 
@@ -76,7 +77,7 @@ same account).
 2. Select **Add**, then **Add marketplace**.
 3. Enter `nipaul/ai-career-agency` and confirm.
 4. Find **career-agency** in the list (open **Discover** if it isn't shown) and select **Add** or **Install**.
-5. Open the plugin and check its **Skills** tab lists `setup-inventory`, `check-fit`, `generate-resume`, `outreach-blurbs` and `generate-job-packet`.
+5. Open the plugin and check its **Skills** tab lists `setup-inventory`, `check-fit`, `generate-resume`, `write-cover-letter`, `outreach-blurbs` and `generate-job-packet`.
 
 ![Installing the career-agency plugin from the claude.ai interface](assets/ai-career-agency-install.webp)
 
@@ -196,7 +197,7 @@ current directory, then `~/.career-agency/`.
 ### Part 3: Use it
 
 Describe the task, or pick the skill yourself. Type `/` in the message box and choose
-**`career-agency:setup-inventory`**, **`career-agency:check-fit`**, **`career-agency:generate-resume`**, **`career-agency:outreach-blurbs`** or **`career-agency:generate-job-packet`** for the full package (Claude Code: `/career-agency:check-fit` and so on).
+**`career-agency:setup-inventory`**, **`career-agency:check-fit`**, **`career-agency:generate-resume`**, **`career-agency:write-cover-letter`**, **`career-agency:outreach-blurbs`** or **`career-agency:generate-job-packet`** for the full package (Claude Code: `/career-agency:check-fit` and so on).
 
 Examples:
 
@@ -223,9 +224,9 @@ anything you may have edited or sent.
 
 ### Check that it works
 
-1. **Customize > Plugins** lists *career-agency*, and its **Skills** tab shows `setup-inventory`, `check-fit`, `generate-resume`, `outreach-blurbs` and `generate-job-packet`.
+1. **Customize > Plugins** lists *career-agency*, and its **Skills** tab shows `setup-inventory`, `check-fit`, `generate-resume`, `write-cover-letter`, `outreach-blurbs` and `generate-job-packet`.
 2. **Customize > Skills** shows the skill toggled on.
-3. Type `/` in a chat and the five `career-agency:` skills appear in the menu.
+3. Type `/` in a chat and the six `career-agency:` skills appear in the menu.
 4. Say *"Set up my career inventory"* with no files attached. The agent should ask for your resumes. That
    confirms the skill loaded.
 
@@ -281,10 +282,10 @@ never touches it.
 
 ### What the plugin runs and connects to
 
-- **No hooks, MCP servers or background processes.** The plugin is five skills: Markdown instructions plus
+- **No hooks, MCP servers or background processes.** The plugin is six skills: Markdown instructions plus
   Python scripts: `build_docx.py`, `check_resume.py`, `render_brief.py` and `check_inventory.py` (`check-fit` and `outreach-blurbs` carry their own copy of
   `check_resume.py`).
-- **`build_docx.py`** writes the resume and cover letter with `python-docx`, then converts them to PDF with a local
+- **`build_docx.py`** (`generate-resume` and `write-cover-letter` each carry a copy) writes the resume and cover letter with `python-docx`, then converts them to PDF with a local
   LibreOffice (`soffice --headless`) and checks the page count with poppler (`pdfinfo`); Claude may also render a
   preview image with `pdftoppm`. If any of these
   are missing, the skill asks Claude to install them with your environment's package manager.
@@ -312,8 +313,9 @@ skills/
   setup-inventory/       build / update / review the inventory: SKILL.md, references/ (interview-guide.md), scripts/ (check_inventory.py)
   check-fit/             fit score + brief: SKILL.md, references/ (fit-brief.md), scripts/ (render_brief.py, check_resume.py)
   outreach-blurbs/       outreach messages: SKILL.md, references/ (outreach-templates.md)
-  generate-resume/       resume + cover letter: SKILL.md, references/, scripts/ (build_docx.py, check_resume.py), templates/
-  generate-job-packet/   orchestrator that chains the three skills into one packet
+  generate-resume/       resume: SKILL.md, references/, scripts/ (build_docx.py, check_resume.py), templates/
+  write-cover-letter/    cover letter: SKILL.md, references/ (cover-letter.md), scripts/, templates/ (cover-letter-spec.example.json)
+  generate-job-packet/   orchestrator that chains the four skills into one packet
 shared/                  source of the text every skill carries a copy of (common.md, posting-analysis.md, templates/)
 tools/sync_shared.py     copies shared/ into each skill (--check verifies, used by tests)
 tools/package.py         builds the upload zips in dist/

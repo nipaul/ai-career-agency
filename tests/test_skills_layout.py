@@ -10,7 +10,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import sync_shared  # noqa: E402
 
 SKILLS = ROOT / "skills"
-EXPECTED = {"check-fit", "outreach-blurbs", "generate-resume", "generate-job-packet", "setup-inventory"}
+EXPECTED = {"check-fit", "outreach-blurbs", "generate-resume", "generate-job-packet", "setup-inventory",
+            "write-cover-letter"}
 
 
 def skill_dirs():

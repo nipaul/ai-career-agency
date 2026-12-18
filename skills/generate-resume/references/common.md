@@ -66,7 +66,7 @@ readable, for example `Acme - Senior PM (Payments)`. Every skill, on every run f
 
 Files the skills write there (`<Name>` comes from `profile.json`):
 - `<Name> - <Role> (<Company>).docx` and `.pdf`: the resume (generate-resume)
-- `<Name> - Cover Letter (<Company>).docx` and `.pdf` (generate-resume)
+- `<Name> - Cover Letter (<Company>).docx` and `.pdf` (write-cover-letter)
 - `Fit Brief.html` (the default) and `keywords.json` (check-fit); `Fit Brief.md` too when the user asks for Markdown
 - `Outreach.md` (outreach-blurbs)
 - `job-posting.txt`

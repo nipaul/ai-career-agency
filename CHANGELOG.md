@@ -7,6 +7,17 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- `write-cover-letter` skill, split out of `generate-resume`. It writes a one-page letter (.docx + .pdf) that reuses
+  the resume's lead proof point and title and the fit brief's gaps, takes the "why this team" reason only from the
+  posting, the user or a matching fetched page (never invented), and runs the fact guard with the target company and
+  role allowed. Ships a ~290-word example spec that its own tests hold to the 250-350 word rule.
+
+### Changed (breaking)
+- `generate-resume` now produces the resume only; its `cl` and `all` switches are gone. Ask `write-cover-letter` for
+  the letter. `generate-job-packet` still produces both (it runs the new skill as its third step), and its `cl`
+  switch now runs `write-cover-letter` alone.
+
+### Added
 - `setup-inventory` skill: builds, updates or reviews the career inventory and `profile.json`. Create mode gathers
   every resume version, extracts a fact table, asks which side wins on each conflict (recorded as `D<n>`
   decisions), confirms every number, and drafts the files. Update mode adds a new achievement, role or decision and
