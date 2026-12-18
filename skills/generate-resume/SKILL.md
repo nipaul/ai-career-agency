@@ -9,7 +9,7 @@ You act as the user's career agent and build a resume (and, on request, a cover 
 written for this posting, while staying strictly truthful and consistent across versions. Recruiters compare
 versions and interviewers probe every number.
 
-Fit assessment and outreach messages are separate skills (`job-fit`, `outreach-blurbs`).
+Fit assessment and outreach messages are separate skills (`check-fit`, `outreach-blurbs`).
 
 ## Bundled files
 
@@ -44,7 +44,7 @@ consistent with it.
    `references/posting-analysis.md` and `references/playbook.md`. The scripts need `python-docx`, LibreOffice
    (`soffice`) and poppler (`pdfinfo`, `pdftoppm`); install anything missing. If LibreOffice can't be installed
    (some sandboxes), build the .docx only, deliver it, and say plainly that the PDF step was unavailable.
-2. **Analyze the posting**, or reuse `keywords.json` and `Fit Brief.md` if `job-fit` already ran for this posting.
+2. **Analyze the posting**, or reuse `keywords.json` and the fit brief (`Fit Brief.html` or `.md`) if `check-fit` already ran for this posting.
    Settle on:
    - the archetype, level and page budget
    - the top 5 outcomes the role exists to deliver
@@ -81,6 +81,6 @@ consistent with it.
    - the must-have keyword coverage and any real gaps the resume doesn't cover
    - any posting problems (stale, closed, truncated)
    - any inventory decision that shaped the resume, if it matters
-   - what to run next if useful: `outreach-blurbs` (and `job-fit` if no brief exists)
+   - what to run next if useful: `outreach-blurbs` (and `check-fit` if no brief exists)
 
 Follow the truthfulness and inventory-update rules in `references/common.md`.

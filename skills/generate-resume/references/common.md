@@ -65,7 +65,7 @@ readable, for example `Acme - Senior PM (Payments)`. Every skill, on every run f
 Files the skills write there (`<Name>` comes from `profile.json`):
 - `<Name> - <Role> (<Company>).docx` and `.pdf`: the resume (generate-resume)
 - `<Name> - Cover Letter (<Company>).docx` and `.pdf` (generate-resume)
-- `Fit Brief.md` and `keywords.json` (job-fit)
+- `Fit Brief.html` (the default) and `keywords.json` (check-fit); `Fit Brief.md` too when the user asks for Markdown
 - `Outreach.md` (outreach-blurbs)
 - `job-posting.txt`
 
@@ -74,7 +74,7 @@ should be saved and offer to record the answer in `profile.json`. If the host ca
 send the files in chat. When running as a test or eval with an explicit output directory, save the files directly
 there and don't create the subfolder.
 
-**Reusing earlier work.** If the folder already holds a `Fit Brief.md`, `keywords.json` or a resume for this
+**Reusing earlier work.** If the folder already holds a `Fit Brief.html` (or `Fit Brief.md`), `keywords.json` or a resume for this
 posting, read them and keep the story, keywords and numbers consistent with them instead of re-deriving.
 `keywords.json` has the shape `{"must_have": [...], "nice_to_have": [...]}`.
 

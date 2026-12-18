@@ -6,6 +6,31 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-18
+
+### Changed (breaking)
+- Renamed two skills. Update any saved prompts or slash commands:
+
+  | Old | New |
+  |---|---|
+  | `job-fit` | `check-fit` |
+  | `job-tailored-resume` | `generate-job-packet` |
+
+  `generate-job-packet` now describes itself as the full packet for the application and the interview. The
+  `check-fit` and `generate-job-packet` descriptions are written so the two no longer both claim "the user shares a
+  job posting".
+- The fit brief is now delivered as `Fit Brief.html`, a self-contained page, by default. `Fit Brief.md` is kept
+  alongside only when asked ("also the markdown", or the `md` switch on `generate-job-packet`). The fact guard still
+  runs on the markdown draft before it is rendered, and `generate-resume` and `outreach-blurbs` read either file.
+
+### Added
+- Fit score (0-100) at the top of the fit brief, with a label (Strong 80+, Good 60-79, Stretch below 60) and a
+  five-part breakdown: top outcomes covered (40), must-have keywords (25), level and years (15), domain (10) and
+  nice-to-have keywords (10). A mandatory requirement the inventory can't meet caps the score at 59.
+- `check-fit/scripts/render_brief.py`: renders the brief as HTML, and refuses to write it when the components don't
+  add up, the cap isn't applied or the label doesn't match the score.
+- `generate-job-packet` pauses before building documents when the score is below 60.
+
 ## [0.2.0] - 2026-12-11
 
 First stable release of the outcome-based skills introduced in 0.2.0-beta.1. Before release, all four skills were

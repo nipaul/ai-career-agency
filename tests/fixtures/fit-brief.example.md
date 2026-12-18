@@ -1,5 +1,16 @@
 # Acme Health — Group Product Manager, Scheduling: fit brief
-**Match:** Good, strong scheduling and migration evidence but no Kubernetes. **Recommendation:** apply with referral.
+<!-- fact-guard: skip -->
+**Fit score: 74/100 (Good)**
+| Component | Score | Max | Basis |
+|---|---|---|---|
+| Top outcomes covered | 28 | 40 | 2 of 5 outcomes have strong evidence, 3 partial |
+| Must-have keywords | 21 | 25 | 83% coverage |
+| Level and years | 12 | 15 | One level above the current title |
+| Domain and industry | 8 | 10 | Adjacent domain |
+| Nice-to-have keywords | 5 | 10 | 50% coverage |
+**Blockers:** none
+<!-- fact-guard: end -->
+**Why:** strong scheduling and migration evidence but no Kubernetes. **Recommendation:** apply with referral.
 **Posting status:** posted Nov 28, 2026, still open as of Dec 10, 2026.
 **Archetype & length used:** Technical PM, 2 pages   **Role framing:** Harbor Health led, with the Product Owner line.
 
