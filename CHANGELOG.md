@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-18
+
 ### Changed (breaking)
 - Renamed two skills so every skill is named for its outcome. Update any saved prompts or slash commands:
 
