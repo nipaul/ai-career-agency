@@ -6,29 +6,34 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.4.0] - 2026-12-18
+## [0.3.0] - 2026-12-18
+
+Every skill is now named for its outcome, the fit brief gets a score and an HTML page, and two skills are new:
+`setup-inventory` and `write-cover-letter`.
 
 ### Changed (breaking)
-- Renamed two skills so every skill is named for its outcome. Update any saved prompts or slash commands:
+- Renamed four skills. Update any saved prompts or slash commands (skills can't be aliased, so the old names stop
+  working):
 
-  | Old | New |
+  | Old (0.2.0) | New |
   |---|---|
+  | `job-fit` | `check-fit` |
   | `generate-resume` | `write-resume` |
   | `outreach-blurbs` | `write-outreach` |
+  | `job-tailored-resume` | `generate-job-packet` |
 
-  Together with the 0.3.0 renames, the set is `setup-inventory`, `check-fit`, `write-resume`, `write-cover-letter`,
-  `write-outreach` and `generate-job-packet`. Nothing else about the two skills changed.
-
-### Added
-- `write-cover-letter` skill, split out of `write-resume`. It writes a one-page letter (.docx + .pdf) that reuses
-  the resume's lead proof point and title and the fit brief's gaps, takes the "why this team" reason only from the
-  posting, the user or a matching fetched page (never invented), and runs the fact guard with the target company and
-  role allowed. Ships a ~290-word example spec that its own tests hold to the 250-350 word rule.
-
-### Changed (breaking)
+  The set is now `setup-inventory`, `check-fit`, `write-resume`, `write-cover-letter`, `write-outreach` and
+  `generate-job-packet`. The descriptions are written so no two skills claim the same trigger: `generate-job-packet`
+  is the full packet for the application and the interview, and `check-fit` is the "should I apply?" answer.
 - `write-resume` now produces the resume only; its `cl` and `all` switches are gone. Ask `write-cover-letter` for
-  the letter. `generate-job-packet` still produces both (it runs the new skill as its third step), and its `cl`
-  switch now runs `write-cover-letter` alone.
+  the letter. `generate-job-packet` still produces both (it runs `write-cover-letter` as its third step), and its
+  `cl` switch now runs `write-cover-letter` alone.
+- The fit brief is now delivered as `Fit Brief.html`, a self-contained page, by default. `Fit Brief.md` is kept
+  alongside only when asked ("also the markdown", or the `md` switch on `generate-job-packet`). The fact guard still
+  runs on the markdown draft before it is rendered, and `write-resume`, `write-cover-letter` and `write-outreach`
+  read either file.
+- First-run setup in `shared/common.md` now points to `setup-inventory`, and keeps a short manual fallback for
+  skill-only installs.
 
 ### Added
 - `setup-inventory` skill: builds, updates or reviews the career inventory and `profile.json`. Create mode gathers
@@ -39,29 +44,10 @@ All notable changes to this project are documented here. The format follows
   org line or title, a bad date range, undefined or duplicate decisions, leftover placeholders and the fictional
   example data, and warns about untagged bullets and roles with no numbers. It reuses the fact guard's own role
   parser, so a passing inventory is one the guard can fully read.
-
-### Changed
-- First-run setup in `shared/common.md` now points to `setup-inventory`, and keeps a short manual fallback for
-  skill-only installs.
-
-## [0.3.0] - 2026-12-18
-
-### Changed (breaking)
-- Renamed two skills. Update any saved prompts or slash commands:
-
-  | Old | New |
-  |---|---|
-  | `job-fit` | `check-fit` |
-  | `job-tailored-resume` | `generate-job-packet` |
-
-  `generate-job-packet` now describes itself as the full packet for the application and the interview. The
-  `check-fit` and `generate-job-packet` descriptions are written so the two no longer both claim "the user shares a
-  job posting".
-- The fit brief is now delivered as `Fit Brief.html`, a self-contained page, by default. `Fit Brief.md` is kept
-  alongside only when asked ("also the markdown", or the `md` switch on `generate-job-packet`). The fact guard still
-  runs on the markdown draft before it is rendered, and `generate-resume` and `outreach-blurbs` read either file.
-
-### Added
+- `write-cover-letter` skill, split out of the resume skill. It writes a one-page letter (.docx + .pdf) that reuses
+  the resume's lead proof point and title and the fit brief's gaps, takes the "why this team" reason only from the
+  posting, the user or a matching fetched page (never invented), and runs the fact guard with the target company and
+  role allowed. Ships a ~290-word example spec that its own tests hold to the 250-350 word rule.
 - Fit score (0-100) at the top of the fit brief, with a label (Strong 80+, Good 60-79, Stretch below 60) and a
   five-part breakdown: top outcomes covered (40), must-have keywords (25), level and years (15), domain (10) and
   nice-to-have keywords (10). A mandatory requirement the inventory can't meet caps the score at 59.
