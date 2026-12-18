@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- README no longer says plugins and skills need a paid plan. They work on Free, Pro, Max, Team and Enterprise
+  (Anthropic's current help pages and a Free-account install confirm it). The install steps now point to the
+  Plugins page (claude.ai/plugins), which older layouts call Customize.
+
 ## [0.3.0] - 2026-12-18
 
 Every skill is now named for its outcome, the fit brief gets a score and an HTML page, and two skills are new:

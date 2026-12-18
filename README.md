@@ -55,7 +55,8 @@ If you are unsure, use the **browser or desktop Chat tab with a Project**: nothi
 
 ### Before you start
 
-- A **paid Claude plan** (Pro, Max, Team or Enterprise). Plugins and skills aren't available on Free.
+- **A Claude account.** Plugins and skills work on Free, Pro, Max, Team and Enterprise plans. Your plan's usage limits
+  still apply, and a full `generate-job-packet` run does more work than a single skill.
 - **Code execution turned on** (claude.ai and the desktop app): **Settings > Capabilities > "Code execution and file
   creation"**. The skill builds your .docx and .pdf by running scripts, so it needs this.
 - **Team or Enterprise:** an Owner may need to enable code execution and Skills in **Admin settings > Capabilities**,
@@ -73,7 +74,8 @@ same account).
 
 **claude.ai in the browser, or the Claude desktop app** (Chat and Cowork tabs):
 
-1. Open **Customize** in the left sidebar, then **Plugins**.
+1. Open the **Plugins** page: go to [claude.ai/plugins](https://claude.ai/plugins), or use **Profile > Settings > Plugins**.
+   (Older layouts label it **Customize** in the left sidebar; the steps below that say Customize mean this page.)
 2. Select **Add**, then **Add marketplace**.
 3. Enter `nipaul/ai-career-agency` and confirm.
 4. Find **career-agency** in the list (open **Discover** if it isn't shown) and select **Add** or **Install**.
@@ -234,7 +236,7 @@ anything you may have edited or sent.
 
 | Symptom | Likely cause and fix |
 |---|---|
-| Plugins or Skills missing from **Customize** | You're on the Free plan, or your organization has them off. Ask an Owner. |
+| Plugins or Skills missing from the **Plugins** page | On Team or Enterprise, your organization may have them off: ask an Owner. On any plan, try [claude.ai/plugins](https://claude.ai/plugins) directly, since older layouts call the page **Customize**. |
 | Skill upload is rejected | The zip has `SKILL.md` at its root instead of inside its skill folder (for example `write-resume/`), or the folder name doesn't match the skill name. Rebuild with `python tools/package.py`. |
 | Plugin upload is rejected | The archive must contain exactly one `.claude-plugin/plugin.json`. Use the packaged zip. |
 | The agent builds nothing, or says it can't run scripts | Turn on **Code execution and file creation** in Settings > Capabilities. |
