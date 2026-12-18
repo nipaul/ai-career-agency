@@ -12,7 +12,7 @@ Outputs
     dist/<skill>-skill.zip   (one per folder under skills/)
         Just that skill, for  Customize > Skills > Upload skill  (claude.ai needs code execution turned on).
         The skill folder itself is the top level of the archive: <skill>/SKILL.md.
-        The job-tailored-resume orchestrator only chains the other skills, so install them together (use the plugin).
+        The generate-job-packet orchestrator only chains the other skills, so install them together (use the plugin).
 
 Works on Windows, macOS and Linux (standard library only). Never packages personal data: only files under the
 paths below are included, and anything matching EXCLUDE is skipped.
@@ -31,7 +31,7 @@ PLUGIN_INCLUDE = [".claude-plugin", "skills", "README.md", "LICENSE", "CHANGELOG
 EXCLUDE_NAMES = {"__pycache__", ".DS_Store", "Thumbs.db", ".git", "private", ".career-agency"}
 # Mirrors the personal-data and per-application patterns in .gitignore; the *.example.* templates are fine.
 EXCLUDE_PATTERNS = ["career-inventory.md", "profile.json", "keywords.json", "spec.json", "job-posting.txt",
-                    "Fit Brief.md", "Outreach.md", "*.local.md", ".env", ".env.*", "preview*.png",
+                    "Fit Brief.md", "Fit Brief.html", "Outreach.md", "*.local.md", ".env", ".env.*", "preview*.png",
                     "*.pyc", "*.docx", "*.pdf"]
 
 

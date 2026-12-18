@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILL = ROOT / "skills" / "generate-resume"
+SKILL = ROOT / "skills" / "write-resume"
 sys.path.insert(0, str(SKILL / "scripts"))
 
 try:

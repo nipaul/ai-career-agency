@@ -8,14 +8,18 @@ credits that fit, and writes the pitch, but never invents a role you didn't play
 you keep a **career inventory** of verified facts, and the agent tailors from it. It cannot add a number that
 isn't in your inventory, and a script checks that before anything ships.
 
+> **v0.3** renames two skills (see the [changelog](CHANGELOG.md)), adds a 0-100 fit score and makes the fit brief an HTML page.
+>
 > **v0.2** splits the agent into outcome-based skills you can use alone or together:
 >
 > | Skill | Outcome |
 > |---|---|
-> | `job-fit` | Should I apply? Match rating, gaps, keyword coverage and interview stories (`Fit Brief.md`) |
-> | `generate-resume` | Tailored resume and cover letter (`.docx` + `.pdf`) with the fact guard |
-> | `outreach-blurbs` | LinkedIn note, recruiter / hiring-manager email, referral ask and follow-up (`Outreach.md`) |
-> | `job-tailored-resume` | Runs all three in order, like v0.1 |
+> | `setup-inventory` | Start here: build, update or review your career inventory and profile, confirming every fact with you |
+> | `check-fit` | Should I apply? A 0-100 fit score with its breakdown, gaps, keyword coverage and interview stories (`Fit Brief.html`) |
+> | `write-resume` | Tailored resume (`.docx` + `.pdf`) with the fact guard |
+> | `write-cover-letter` | One-page cover letter (`.docx` + `.pdf`) that uses the same proof points as the resume, with the fact guard |
+> | `write-outreach` | LinkedIn note, recruiter / hiring-manager email, referral ask and follow-up (`Outreach.md`) |
+> | `generate-job-packet` | The full packet for a posting (fit brief, resume, cover letter, outreach, interview prep): runs all three in order |
 
 ## What you get per job posting
 
@@ -23,10 +27,10 @@ isn't in your inventory, and a script checks that before anything ships.
 |---|---|
 | Resume | `.docx` + `.pdf`, single-column and ATS-friendly, tailored to the posting's language |
 | Cover letter | `.docx` + `.pdf`, under one page, consistent with the resume |
-| Fit brief | A candid match rating, gaps, keyword coverage and interview stories (`Fit Brief.md`) |
+| Fit brief | `Fit Brief.html`: a 0-100 fit score at the top with a five-part breakdown, then gaps, keyword coverage and interview stories. Say "also give me the markdown" to get `Fit Brief.md` alongside |
 | Outreach | A LinkedIn note and a short email for the recruiter or hiring manager (`Outreach.md`) |
 
-Ask for the whole package with `job-tailored-resume`, or run one skill. The switches `r` (resume), `cl` (cover letter), `fit` (should I apply?) and `out` (outreach) still work with `job-tailored-resume`.
+Ask for the whole package with `generate-job-packet`, or run one skill. The switches `r` (resume), `cl` (cover letter, now its own skill), `fit` (should I apply?) and `out` (outreach) still work with `generate-job-packet`, and `md` keeps the Markdown fit brief next to the HTML.
 
 ---
 
@@ -73,7 +77,7 @@ same account).
 2. Select **Add**, then **Add marketplace**.
 3. Enter `nipaul/ai-career-agency` and confirm.
 4. Find **career-agency** in the list (open **Discover** if it isn't shown) and select **Add** or **Install**.
-5. Open the plugin and check its **Skills** tab lists `job-fit`, `generate-resume`, `outreach-blurbs` and `job-tailored-resume`.
+5. Open the plugin and check its **Skills** tab lists `setup-inventory`, `check-fit`, `write-resume`, `write-cover-letter`, `write-outreach` and `generate-job-packet`.
 
 ![Installing the career-agency plugin from the claude.ai interface](assets/ai-career-agency-install.webp)
 
@@ -115,10 +119,10 @@ If your organization blocks plugin uploads but allows skills:
 
 1. Turn on code execution (see *Before you start*).
 2. **Customize > Skills > Upload skill** (or **Settings > Capabilities > Skills > Upload skill**), and choose
-   the zip for the skill you want (for example `generate-resume-skill.zip`) from `python tools/package.py`. The `job-tailored-resume` orchestrator only chains the other skills, so use the plugin if you want it.
+   the zip for the skill you want (for example `write-resume-skill.zip`) from `python tools/package.py`. The `generate-job-packet` orchestrator only chains the other skills, so use the plugin if you want it.
 3. Turn the skill on in the list.
 
-The zip must contain the skill folder itself at the top level (for example `generate-resume/SKILL.md`). The packaging script
+The zip must contain the skill folder itself at the top level (for example `write-resume/SKILL.md`). The packaging script
 guarantees that. If you zip it by hand, zip the folder, not the files inside it.
 
 > **Private repository?** For a marketplace you add yourself, public GitHub repositories work directly. For a
@@ -136,9 +140,10 @@ Your inventory is two small files:
 | `career-inventory.md` | Verified roles, titles, dates, metrics, projects, skills, and your decisions |
 | `profile.json` | Your name, contact line, and where to save applications |
 
-**You don't have to write them by hand.** On first run the agent notices you have no inventory, asks for your
+**You don't have to write them by hand.** Run `setup-inventory` (or just say *"Set up my career inventory"*). It asks for your
 existing resumes (PDF, Word or pasted text), drafts the inventory, and walks you through confirming every number,
-title and date. Annotated starter files with fictional data are in
+title and date. It later handles updates ("I got promoted", "add this achievement") and reviews, and `check_inventory.py`
+checks the result. Any other skill that finds no inventory starts it for you. Annotated starter files with fictional data are in
 [`shared/templates/`](shared/templates/) if you'd rather fill them in
 yourself.
 
@@ -192,7 +197,7 @@ current directory, then `~/.career-agency/`.
 ### Part 3: Use it
 
 Describe the task, or pick the skill yourself. Type `/` in the message box and choose
-**`career-agency:job-fit`**, **`career-agency:generate-resume`**, **`career-agency:outreach-blurbs`** or **`career-agency:job-tailored-resume`** for the full package (Claude Code: `/career-agency:job-fit` and so on).
+**`career-agency:setup-inventory`**, **`career-agency:check-fit`**, **`career-agency:write-resume`**, **`career-agency:write-cover-letter`**, **`career-agency:write-outreach`** or **`career-agency:generate-job-packet`** for the full package (Claude Code: `/career-agency:check-fit` and so on).
 
 Examples:
 
@@ -219,9 +224,9 @@ anything you may have edited or sent.
 
 ### Check that it works
 
-1. **Customize > Plugins** lists *career-agency*, and its **Skills** tab shows `job-fit`, `generate-resume`, `outreach-blurbs` and `job-tailored-resume`.
+1. **Customize > Plugins** lists *career-agency*, and its **Skills** tab shows `setup-inventory`, `check-fit`, `write-resume`, `write-cover-letter`, `write-outreach` and `generate-job-packet`.
 2. **Customize > Skills** shows the skill toggled on.
-3. Type `/` in a chat and the four `career-agency:` skills appear in the menu.
+3. Type `/` in a chat and the six `career-agency:` skills appear in the menu.
 4. Say *"Set up my career inventory"* with no files attached. The agent should ask for your resumes. That
    confirms the skill loaded.
 
@@ -230,7 +235,7 @@ anything you may have edited or sent.
 | Symptom | Likely cause and fix |
 |---|---|
 | Plugins or Skills missing from **Customize** | You're on the Free plan, or your organization has them off. Ask an Owner. |
-| Skill upload is rejected | The zip has `SKILL.md` at its root instead of inside its skill folder (for example `generate-resume/`), or the folder name doesn't match the skill name. Rebuild with `python tools/package.py`. |
+| Skill upload is rejected | The zip has `SKILL.md` at its root instead of inside its skill folder (for example `write-resume/`), or the folder name doesn't match the skill name. Rebuild with `python tools/package.py`. |
 | Plugin upload is rejected | The archive must contain exactly one `.claude-plugin/plugin.json`. Use the packaged zip. |
 | The agent builds nothing, or says it can't run scripts | Turn on **Code execution and file creation** in Settings > Capabilities. |
 | *"Career inventory not found"* | The agent can't see your files. In chat, add them to the Project's knowledge or attach them; in Cowork, choose the folder that holds them; in Claude Code, set `CAREER_AGENCY_HOME`. |
@@ -253,9 +258,12 @@ anything you may have edited or sent.
 - **Select and phrase, never invent.** The agent may reorder, merge and reword your bullets to echo the posting. It
   may not add a metric, employer, title, date, team size or technology.
 - **Fact guard.** `check_resume.py` extracts every metric, employer, job title, date and known technology from the
-  finished resume, cover letter, `Fit Brief.md` or `Outreach.md` and looks it up in your inventory. Resume role
+  finished resume, cover letter, fit brief or `Outreach.md` and looks it up in your inventory. Resume role
   headers must match the inventory's org lines and approved titles. Anything missing is reported as `UNVERIFIED`
   and must be fixed before delivery.
+- **The fit score shows its working.** It is the sum of five visible components (outcomes covered, must-have keywords,
+  level, domain, nice-to-haves). A gap never earns points, a mandatory requirement you can't meet caps it at 59, and
+  `render_brief.py` refuses to write the page if the arithmetic or the label is wrong.
 - **Gaps are named, not hidden.** If the posting asks for something you haven't done, the fit brief says so and
   suggests honest framing and interview prep.
 - **Decisions beat old resumes.** When two of your resumes disagree (a title, a date, a figure), you record the
@@ -274,13 +282,18 @@ never touches it.
 
 ### What the plugin runs and connects to
 
-- **No hooks, MCP servers or background processes.** The plugin is four skills: Markdown instructions plus two
-  Python scripts, `build_docx.py` and `check_resume.py` (`job-fit` and `outreach-blurbs` carry their own copy of
+- **No hooks, MCP servers or background processes.** The plugin is six skills: Markdown instructions plus
+  Python scripts: `build_docx.py`, `check_resume.py`, `render_brief.py` and `check_inventory.py` (`check-fit` and `write-outreach` carry their own copy of
   `check_resume.py`).
-- **`build_docx.py`** writes the resume and cover letter with `python-docx`, then converts them to PDF with a local
+- **`build_docx.py`** (`write-resume` and `write-cover-letter` each carry a copy) writes the resume and cover letter with `python-docx`, then converts them to PDF with a local
   LibreOffice (`soffice --headless`) and checks the page count with poppler (`pdfinfo`); Claude may also render a
   preview image with `pdftoppm`. If any of these
   are missing, the skill asks Claude to install them with your environment's package manager.
+- **`check_inventory.py`** checks that your inventory and profile are complete and in the shape the fact guard can
+  read (the guard quietly skips its employer and title checks on an inventory in another shape), and that no
+  placeholders or example data are left.
+- **`render_brief.py`** turns the fit brief's markdown into one self-contained HTML page (no scripts, fonts or images
+  loaded from the web) and checks the fit score's arithmetic.
 - **`check_resume.py`** (the fact guard) reads a generated .docx, `Fit Brief.md` or `Outreach.md` and your career
   inventory, and reports any number, employer, title, date or technology it can't trace back. It never edits or
   sends anything.
@@ -297,10 +310,12 @@ sessions. Everything here is plain text and Python you can read before installin
   plugin.json            plugin manifest (name: career-agency)
   marketplace.json       makes this repo addable as a marketplace
 skills/
-  job-fit/               fit assessment: SKILL.md, references/ (fit-brief.md)
-  outreach-blurbs/       outreach messages: SKILL.md, references/ (outreach-templates.md)
-  generate-resume/       resume + cover letter: SKILL.md, references/, scripts/ (build_docx.py, check_resume.py), templates/
-  job-tailored-resume/   orchestrator that chains the three skills
+  setup-inventory/       build / update / review the inventory: SKILL.md, references/ (interview-guide.md), scripts/ (check_inventory.py)
+  check-fit/             fit score + brief: SKILL.md, references/ (fit-brief.md), scripts/ (render_brief.py, check_resume.py)
+  write-outreach/       outreach messages: SKILL.md, references/ (outreach-templates.md)
+  write-resume/       resume: SKILL.md, references/, scripts/ (build_docx.py, check_resume.py), templates/
+  write-cover-letter/    cover letter: SKILL.md, references/ (cover-letter.md), scripts/, templates/ (cover-letter-spec.example.json)
+  generate-job-packet/   orchestrator that chains the four skills into one packet
 shared/                  source of the text every skill carries a copy of (common.md, posting-analysis.md, templates/)
 tools/sync_shared.py     copies shared/ into each skill (--check verifies, used by tests)
 tools/package.py         builds the upload zips in dist/
@@ -310,14 +325,14 @@ tools/package.py         builds the upload zips in dist/
 
 ```bash
 # Build a sample resume from the fictional data
-cd skills/generate-resume
+cd skills/write-resume
 python3 scripts/build_docx.py templates/resume-spec.example.json /tmp/sample.docx --pdf \
   --profile templates/profile.example.json
 python3 scripts/check_resume.py /tmp/sample.docx --inventory templates/career-inventory.example.md
 python3 scripts/check_resume.py "../../tests/fixtures/outreach.example.md" --inventory templates/career-inventory.example.md
 ```
 
-After editing anything in `shared/`, or `skills/generate-resume/scripts/check_resume.py` (job-fit and outreach-blurbs
+After editing anything in `shared/`, or `skills/write-resume/scripts/check_resume.py` (check-fit and write-outreach
 carry copies), run `python tools/sync_shared.py` to refresh the copies in each skill.
 
 Run the tests (needs `pip install python-docx` for the end-to-end case):

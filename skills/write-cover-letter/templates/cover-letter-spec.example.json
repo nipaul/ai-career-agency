@@ -1,0 +1,21 @@
+{
+  "header": {
+    "contact": true
+  },
+  "sections": [
+    {
+      "title": null,
+      "type": "paragraphs",
+      "items": [
+        "December 18, 2026",
+        "Dear Hiring Manager,",
+        "I'm applying for the Group Product Manager, Scheduling role at Acme Health. Your posting is about owning one scheduling roadmap across a network of clinics, which is the problem I work on at Harbor Health Systems today, and I would like to do it at a larger scale with your team.",
+        "At Harbor Health Systems I owned delivery of a scheduling-platform migration that moved **120,000** monthly bookings with zero downtime, and I launched an AI-assisted reminder flow that cut no-shows by **18%** across 40 clinics. Both started from the same habit: find where patients drop off, then fix that step first. A funnel dashboard I built showed a 22% drop-off at insurance verification, and that finding guided the fix. I run the backlog for a team of 8 engineers, and I roll changes out the way that works in clinics: a pilot with 5 sites first, then train-the-trainer sessions for the rest.",
+        "Earlier, at Brightline Software, I shipped v2 of a public REST API adopted by 60 partner integrations and raised self-serve activation from 31% to 44% by redesigning onboarding. I also build on my own time: an AI-native scheduling assistant in React, TypeScript and Node, so I can talk to engineers about trade-offs from direct experience and not only from the product side.",
+        "In my first months I would sit with clinic teams to map where scheduling friction costs the most, look at the data before proposing anything, and then agree a roadmap with your engineers that we can pilot and measure. I'd welcome a short conversation about how that could work at Acme Health.",
+        "Sincerely,",
+        "Jordan Avery"
+      ]
+    }
+  ]
+}

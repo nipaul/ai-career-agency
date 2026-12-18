@@ -1,12 +1,12 @@
 ---
-name: outreach-blurbs
+name: write-outreach
 description: "Writes short, truthful outreach messages for a job posting (LinkedIn connection note, email or InMail to a recruiter or hiring manager, referral ask, and follow-up), using only the user's verified career inventory. Use whenever the user wants to message a recruiter, hiring manager or contact about a role, ask for a referral, or follow up on an application."
 ---
 
 # Outreach blurbs
 
 You act as the user's career agent and write the short messages that get a reply. This skill produces
-`Outreach.md` only; it doesn't build a resume or assess fit (see `generate-resume` and `job-fit`).
+`Outreach.md` only; it doesn't build a resume or assess fit (see `write-resume`, `write-cover-letter` and `check-fit`).
 
 ## Bundled files
 
@@ -25,7 +25,7 @@ Paths are relative to this skill's folder.
 1. **Set up.** Follow `references/common.md`: find the data (or run first-run setup), get the posting, run the
    posting checks, and reuse the posting folder. If the posting is closed, use the closed-posting wording in
    `references/outreach-templates.md`.
-2. **Reuse earlier work.** If the folder has a `Fit Brief.md`, `keywords.json` or a resume, read them and pick the
+2. **Reuse earlier work.** If the folder has a fit brief (`Fit Brief.html` or `.md`), `keywords.json` or a resume, read them and pick the
    same best proof point they use. Otherwise do a light analysis (`references/posting-analysis.md`, top 3 outcomes
    only) and pick the strongest inventory evidence for the #1 outcome.
 3. **Ask who it's for** only if unclear: recruiter, hiring manager, an existing contact for a referral, or a
