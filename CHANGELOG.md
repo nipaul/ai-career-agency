@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `setup-inventory` skill: builds, updates or reviews the career inventory and `profile.json`. Create mode gathers
+  every resume version, extracts a fact table, asks which side wins on each conflict (recorded as `D<n>`
+  decisions), confirms every number, and drafts the files. Update mode adds a new achievement, role or decision and
+  shows exactly what changed. Review mode reports what the checks can't see.
+- `setup-inventory/scripts/check_inventory.py`: fails on a missing marker or decisions section, a role without an
+  org line or title, a bad date range, undefined or duplicate decisions, leftover placeholders and the fictional
+  example data, and warns about untagged bullets and roles with no numbers. It reuses the fact guard's own role
+  parser, so a passing inventory is one the guard can fully read.
+
+### Changed
+- First-run setup in `shared/common.md` now points to `setup-inventory`, and keeps a short manual fallback for
+  skill-only installs.
+
 ## [0.3.0] - 2026-12-18
 
 ### Changed (breaking)

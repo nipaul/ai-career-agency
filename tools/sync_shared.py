@@ -17,18 +17,19 @@ SKILLS = ROOT / "skills"
 
 # source (under shared/) -> (destination under each skill, skills that carry it)
 SYNC = {
-    "common.md": ("references/common.md", ["check-fit", "outreach-blurbs", "generate-resume"]),
+    "common.md": ("references/common.md", ["check-fit", "outreach-blurbs", "generate-resume", "setup-inventory"]),
     "posting-analysis.md": ("references/posting-analysis.md", ["check-fit", "outreach-blurbs", "generate-resume"]),
     "templates/career-inventory.example.md": ("templates/career-inventory.example.md",
-                                               ["check-fit", "outreach-blurbs", "generate-resume"]),
+                                               ["check-fit", "outreach-blurbs", "generate-resume", "setup-inventory"]),
     "templates/profile.example.json": ("templates/profile.example.json",
-                                        ["check-fit", "outreach-blurbs", "generate-resume"]),
+                                        ["check-fit", "outreach-blurbs", "generate-resume", "setup-inventory"]),
 }
 
 # Files owned by one skill that other skills also carry: source under skills/ -> (destination, skills).
-# The fact guard is edited in generate-resume; check-fit and outreach-blurbs run it on Fit Brief.md and Outreach.md.
+# The fact guard is edited in generate-resume. check-fit and outreach-blurbs run it on Fit Brief.md and Outreach.md;
+# setup-inventory reuses its role parser.
 SKILL_COPIES = {
-    "generate-resume/scripts/check_resume.py": ("scripts/check_resume.py", ["check-fit", "outreach-blurbs"]),
+    "generate-resume/scripts/check_resume.py": ("scripts/check_resume.py", ["check-fit", "outreach-blurbs", "setup-inventory"]),
 }
 
 

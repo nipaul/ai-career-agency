@@ -14,6 +14,7 @@ isn't in your inventory, and a script checks that before anything ships.
 >
 > | Skill | Outcome |
 > |---|---|
+> | `setup-inventory` | Start here: build, update or review your career inventory and profile, confirming every fact with you |
 > | `check-fit` | Should I apply? A 0-100 fit score with its breakdown, gaps, keyword coverage and interview stories (`Fit Brief.html`) |
 > | `generate-resume` | Tailored resume and cover letter (`.docx` + `.pdf`) with the fact guard |
 > | `outreach-blurbs` | LinkedIn note, recruiter / hiring-manager email, referral ask and follow-up (`Outreach.md`) |
@@ -75,7 +76,7 @@ same account).
 2. Select **Add**, then **Add marketplace**.
 3. Enter `nipaul/ai-career-agency` and confirm.
 4. Find **career-agency** in the list (open **Discover** if it isn't shown) and select **Add** or **Install**.
-5. Open the plugin and check its **Skills** tab lists `check-fit`, `generate-resume`, `outreach-blurbs` and `generate-job-packet`.
+5. Open the plugin and check its **Skills** tab lists `setup-inventory`, `check-fit`, `generate-resume`, `outreach-blurbs` and `generate-job-packet`.
 
 ![Installing the career-agency plugin from the claude.ai interface](assets/ai-career-agency-install.webp)
 
@@ -138,9 +139,10 @@ Your inventory is two small files:
 | `career-inventory.md` | Verified roles, titles, dates, metrics, projects, skills, and your decisions |
 | `profile.json` | Your name, contact line, and where to save applications |
 
-**You don't have to write them by hand.** On first run the agent notices you have no inventory, asks for your
+**You don't have to write them by hand.** Run `setup-inventory` (or just say *"Set up my career inventory"*). It asks for your
 existing resumes (PDF, Word or pasted text), drafts the inventory, and walks you through confirming every number,
-title and date. Annotated starter files with fictional data are in
+title and date. It later handles updates ("I got promoted", "add this achievement") and reviews, and `check_inventory.py`
+checks the result. Any other skill that finds no inventory starts it for you. Annotated starter files with fictional data are in
 [`shared/templates/`](shared/templates/) if you'd rather fill them in
 yourself.
 
@@ -194,7 +196,7 @@ current directory, then `~/.career-agency/`.
 ### Part 3: Use it
 
 Describe the task, or pick the skill yourself. Type `/` in the message box and choose
-**`career-agency:check-fit`**, **`career-agency:generate-resume`**, **`career-agency:outreach-blurbs`** or **`career-agency:generate-job-packet`** for the full package (Claude Code: `/career-agency:check-fit` and so on).
+**`career-agency:setup-inventory`**, **`career-agency:check-fit`**, **`career-agency:generate-resume`**, **`career-agency:outreach-blurbs`** or **`career-agency:generate-job-packet`** for the full package (Claude Code: `/career-agency:check-fit` and so on).
 
 Examples:
 
@@ -221,9 +223,9 @@ anything you may have edited or sent.
 
 ### Check that it works
 
-1. **Customize > Plugins** lists *career-agency*, and its **Skills** tab shows `check-fit`, `generate-resume`, `outreach-blurbs` and `generate-job-packet`.
+1. **Customize > Plugins** lists *career-agency*, and its **Skills** tab shows `setup-inventory`, `check-fit`, `generate-resume`, `outreach-blurbs` and `generate-job-packet`.
 2. **Customize > Skills** shows the skill toggled on.
-3. Type `/` in a chat and the four `career-agency:` skills appear in the menu.
+3. Type `/` in a chat and the five `career-agency:` skills appear in the menu.
 4. Say *"Set up my career inventory"* with no files attached. The agent should ask for your resumes. That
    confirms the skill loaded.
 
@@ -279,13 +281,16 @@ never touches it.
 
 ### What the plugin runs and connects to
 
-- **No hooks, MCP servers or background processes.** The plugin is four skills: Markdown instructions plus
-  Python scripts: `build_docx.py`, `check_resume.py` and `render_brief.py` (`check-fit` and `outreach-blurbs` carry their own copy of
+- **No hooks, MCP servers or background processes.** The plugin is five skills: Markdown instructions plus
+  Python scripts: `build_docx.py`, `check_resume.py`, `render_brief.py` and `check_inventory.py` (`check-fit` and `outreach-blurbs` carry their own copy of
   `check_resume.py`).
 - **`build_docx.py`** writes the resume and cover letter with `python-docx`, then converts them to PDF with a local
   LibreOffice (`soffice --headless`) and checks the page count with poppler (`pdfinfo`); Claude may also render a
   preview image with `pdftoppm`. If any of these
   are missing, the skill asks Claude to install them with your environment's package manager.
+- **`check_inventory.py`** checks that your inventory and profile are complete and in the shape the fact guard can
+  read (the guard quietly skips its employer and title checks on an inventory in another shape), and that no
+  placeholders or example data are left.
 - **`render_brief.py`** turns the fit brief's markdown into one self-contained HTML page (no scripts, fonts or images
   loaded from the web) and checks the fit score's arithmetic.
 - **`check_resume.py`** (the fact guard) reads a generated .docx, `Fit Brief.md` or `Outreach.md` and your career
@@ -304,6 +309,7 @@ sessions. Everything here is plain text and Python you can read before installin
   plugin.json            plugin manifest (name: career-agency)
   marketplace.json       makes this repo addable as a marketplace
 skills/
+  setup-inventory/       build / update / review the inventory: SKILL.md, references/ (interview-guide.md), scripts/ (check_inventory.py)
   check-fit/             fit score + brief: SKILL.md, references/ (fit-brief.md), scripts/ (render_brief.py, check_resume.py)
   outreach-blurbs/       outreach messages: SKILL.md, references/ (outreach-templates.md)
   generate-resume/       resume + cover letter: SKILL.md, references/, scripts/ (build_docx.py, check_resume.py), templates/

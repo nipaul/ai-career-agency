@@ -23,14 +23,16 @@ Look for these two files, in this order, and stop at the first place that has th
 
 Files: `career-inventory.md` (required) and `profile.json` (name, contact line, optional `jobs_folder`).
 
-**If no inventory exists, run first-run setup instead of the task:**
+**If no inventory exists, stop and run first-run setup instead of the task.** Use the `setup-inventory` skill: it
+asks for the user's resumes, drafts `career-inventory.md` and `profile.json`, confirms every number, title and
+date with the user, and checks the result. If that skill isn't installed, do the same by hand:
 1. Ask for the user's existing resumes (PDF, .docx or pasted text), and any LinkedIn export or performance notes.
-2. Draft `career-inventory.md` following `templates/career-inventory.example.md`: same sections, the INVENTORY
-   START / END markers, tagged bullet banks, a decisions table.
+2. Draft `career-inventory.md` following `templates/career-inventory.example.md` (same sections, the
+   INVENTORY START / END markers, tagged bullet banks, a decisions table), and `profile.json` from
+   `templates/profile.example.json`.
 3. Walk the user through every number, title and date and ask them to confirm each. Where two resumes disagree,
    ask which is right and record the answer as a decision in section 0. Never resolve a conflict yourself.
-4. Write `profile.json` from `templates/profile.example.json`.
-5. Save both files to the folder the user chooses (suggest `~/.career-agency/`), and remind them to keep that
+4. Save both files to the folder the user chooses (suggest `~/.career-agency/`), and remind them to keep that
    folder private. Never write personal data into this plugin's folder.
 
 ## Inputs: the job posting
@@ -98,7 +100,7 @@ any keyword match gains.
 ## Keeping the inventory current
 
 When the user mentions a new achievement, a corrected title or date, or a new project, or makes a decision about
-how a fact should appear:
+how a fact should appear (the `setup-inventory` skill does this in its update mode; do the same steps if it isn't installed):
 1. Update `career-inventory.md`, noting the source and date. Record decisions in section 0 as a new D-row.
 2. Remind them that the inventory is theirs to keep private and backed up.
 
