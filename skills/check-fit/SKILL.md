@@ -44,7 +44,8 @@ Paths are relative to this skill's folder.
    python3 ${CLAUDE_SKILL_DIR}/scripts/check_resume.py "<posting folder>/Fit Brief.md" --inventory "<data folder>/career-inventory.md"
    ```
    The guard skips the score block, the sections that describe the posting ("What they're really hiring for",
-   "Gaps", "Keyword coverage") and the Requirement column of the evidence table. In chat on claude.ai use
+   "Keyword coverage"), the Requirement column of the evidence table, and the gaps table except its "Honest framing
+   or adjacent evidence" column, which is checked like any claim. In chat on claude.ai use
    `scripts/check_resume.py`.
 6. **Render the HTML** (the default deliverable). The script also checks the score arithmetic and refuses to write
    the page if the numbers don't add up:

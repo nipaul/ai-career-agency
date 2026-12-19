@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- The fact guard accepted a figure, title or date that a section 0 decision rules out ("The older $3M came from a
+  forecast, never use it"), because the decision itself put that value in the inventory. Such values are now
+  reported as `UNVERIFIED ... ruled out by D3`, except in a sentence that itself says not to use them (a fit
+  brief's "Inventory decisions that mattered" section). `check_inventory.py` lists them on a new `RULED OUT` line,
+  and `setup-inventory` asks for rejected values to be worded so the guard can see them.
+- The fact guard skipped the whole "Gaps and how to handle them" section of the fit brief, so an invented claim in
+  its "Honest framing or adjacent evidence" column went unchecked. That column is now checked; the Gap, Severity
+  and Prep columns still aren't.
+
 ## [0.3.0] - 2026-12-18
 
 Every skill is now named for its outcome, the fit brief gets a score and an HTML page, and two skills are new:

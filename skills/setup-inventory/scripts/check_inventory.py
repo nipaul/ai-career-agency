@@ -189,6 +189,12 @@ def main():
         print(f"SUMMARY: {facts['roles']} roles, {facts['bullets']} bullets "
               f"({facts['bullets_with_numbers']} with numbers), {facts['decisions']} decisions, "
               f"{len(errors)} errors, {len(warnings)} warnings")
+    # Values a decision rules out ("never use the older $3M"). Listing them lets the user confirm each rejected
+    # figure, title or date is really blocked: a decision that doesn't say "never" (or "not", "instead of") isn't.
+    blocked = cr.ruled_out(cr.inventory_text(inv_path))
+    if blocked and "--quiet" not in sys.argv:
+        print("RULED OUT: the fact guard will reject " + "; ".join(
+            f"{shown} ({did})" for did, shown in sorted(blocked.values())))
     if not errors:
         print("READY: the fact guard can read this inventory" + (" (fix the warnings when you can)" if warnings else ""))
     return 1 if errors else 0

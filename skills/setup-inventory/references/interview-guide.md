@@ -43,6 +43,11 @@ Record the answer in section 0:
 
 `| D2 | Brightline start date | **Mar 2016**. Never use the 2015 date from the old consulting version. |`
 
+Write the rejected value in a sentence that says not to use it ("Never use ...", "not ...", "instead of ...").
+The inventory then contains the rejected value, and that wording is how the fact guard knows to block it rather
+than accept it as fact. `check_inventory.py` lists every value it will block on its `RULED OUT` line; if a
+rejected value is missing there, reword the decision.
+
 A decision can also be a rule about wording, such as a title that must always be paired with a second role, or a
 figure the user refuses to state ("don't state a total-years figure"). Ask whether any such rule exists.
 

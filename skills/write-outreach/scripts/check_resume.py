@@ -10,6 +10,8 @@
    - technologies: a built-in list of languages, frameworks, clouds and tools (see TECHNOLOGIES)
    - org lines (resumes): each "Employer | ... | dates" line must match an inventory "Org line" exactly, and the
      title printed above it must be one the inventory allows for that role
+   - ruled-out values: a figure, date or quoted title that a section 0 decision says never to use ("The older
+     $3M came from a forecast, never use it") is flagged, even though the inventory mentions it
    Anything that doesn't trace back is printed as UNVERIFIED so it can be removed or traced to a source before
    the file goes out.
 2. Keyword coverage (optional): given a JSON list of keywords/phrases pulled from the job posting, report which
@@ -23,8 +25,9 @@ Usage:
 
 The target company and role may be named without being in the inventory. Markdown files take them from their
 "# <Company> — <Role>: ..." title; for a .docx pass --company / --role. In markdown, headings, the posting-status
-note, the posting-describing sections of the fit brief ("What they're really hiring for", "Gaps ...", "Keyword
-coverage") and text between <!-- fact-guard: skip --> and <!-- fact-guard: end --> are not checked.
+note, the posting-describing sections of the fit brief ("What they're really hiring for", "Keyword coverage"), the
+gaps table except its "Honest framing or adjacent evidence" column, and text between <!-- fact-guard: skip --> and
+<!-- fact-guard: end --> are not checked.
 
 If --inventory is omitted, the inventory is looked up in $CAREER_AGENCY_HOME, ./ and ~/.career-agency/.
 If the file has <!-- INVENTORY START --> / <!-- INVENTORY END --> markers, only the text between
@@ -355,6 +358,86 @@ ASK_SENTENCE = re.compile(r"\b(?:call|chat|talk|conversation|meeting|connect|spa
 ASK_DURATION = re.compile(r"\b\d{1,2}(?:-|\s+)?(?:minutes?|mins?)\b", re.I)
 
 
+# A section 0 decision may name a value only to rule it out ("The older $3M came from a forecast, never use it").
+# The inventory then contains that value, so without this check the guard would accept it.
+NEGATION = re.compile(r"\b(?:never|not|no longer|avoid|wrong|incorrect|instead of|rather than|outdated|retired)\b"
+                      r"|n't\b", re.I)
+QUOTED = re.compile(r"[\"“]([^\"”\n]{2,60})[\"”]")
+SENTENCE_END = re.compile(r"(?<=[.!?])[\"”)*]*\s+|\n")
+
+
+def sentences(text):
+    return [s for s in SENTENCE_END.split(text) if s and s.strip()]
+
+
+def decisions_section(inv):
+    """(section 0 text, the rest of the inventory). Section 0 runs from '### 0.' to the next '### ' heading."""
+    m = re.search(r"^###\s+0\.?\s.*?(?=^###\s)", inv, re.M | re.S)
+    if not m:
+        m = re.search(r"^###\s+0\.?\s.*", inv, re.M | re.S)
+    return (m.group(0), inv[:m.start()] + inv[m.end():]) if m else ("", inv)
+
+
+def sentence_values(s):
+    """The checkable values in one sentence as {(kind, key): text as written}: metrics, month-years, years and
+    quoted phrases (a quoted number counts as a metric, not a phrase)."""
+    vals = {("metric", norm(t).rstrip("+").lstrip("$~<")): t for t in metric_tokens(s)}
+    vals.update({("month", month_key(mo, y)): f"{mo} {y}" for mo, y in MONTH_YEAR.findall(s)})
+    vals.update({("year", y): y for y in YEAR.findall(MONTH_YEAR.sub(" ", NOT_METRICS.sub(" ", s)))})
+    vals.update({("phrase", q.strip()): q.strip() for q in QUOTED.findall(s)
+                 if not re.fullmatch(METRIC.pattern + r"|(?:19|20)\d\d", q.strip())})
+    return vals
+
+
+def ruled_out(inv):
+    """Values that a section 0 decision rules out: {(kind, key): ("D3", "$3M")}.
+
+    A value counts when a decision mentions it in a sentence that says not to use it ("never", "not", "don't",
+    "instead of", ...), and neither another sentence of section 0 nor the rest of the inventory uses it as fact."""
+    sec, rest = decisions_section(inv)
+    rest_norm = norm(rest)
+    rest_months = {month_key(mo, y) for mo, y in MONTH_YEAR.findall(rest)}
+    rest_years = set(YEAR.findall(NOT_METRICS.sub(" ", rest)))
+    banned, affirmed = {}, set()
+    for row in re.findall(r"^\|\s*(D\d+)\s*\|(.*)$", sec, re.M):
+        did, cells = row[0], [c.strip() for c in row[1].split("|")]
+        decision = " ".join(cells[1:]) if len(cells) > 1 else cells[0]
+        for s in sentences(re.sub(r"\*\*|__|`", "", decision)):
+            for v, shown in sentence_values(s).items():
+                if NEGATION.search(s):
+                    banned.setdefault(v, (did, shown))
+                else:
+                    affirmed.add(v)
+
+    def used_elsewhere(kind, value):
+        if kind == "metric":
+            return in_inventory(value, rest_norm)
+        if kind == "month":
+            return value in rest_months
+        if kind == "year":
+            return value in rest_years
+        return mentions(value, rest)
+
+    return {v: d for v, d in banned.items() if v not in affirmed and not used_elsewhere(*v)}
+
+
+def ruled_out_problems(text, inv):
+    """Values a decision rules out, used as fact in the document. A sentence that itself says not to use the value
+    ("never the older $3M forecast", in a fit brief's decisions section) is not a claim."""
+    banned = ruled_out(inv)
+    if not banned:
+        return []
+    bad = []
+    for s in sentences(DAY_DATE.sub(" ", text)):
+        if NEGATION.search(s):
+            continue
+        found = sentence_values(s)
+        for (kind, value), (did, shown) in banned.items():
+            if (kind, value) in found or (kind == "phrase" and mentions(value, s)):
+                bad.append(f"{found.get((kind, value), shown)}  (ruled out by {did})")
+    return bad
+
+
 def drop_ask_durations(text):
     """'15 minutes' in 'Could we find 15 minutes for a call?' is the ask, not a career metric.
     A sentence is an ask if it is a question or mentions a call, chat, meeting and the like."""
@@ -381,6 +464,7 @@ def check_facts(text, inventory, allow=()):
         "date": date_problems(text, inv),
         "technology": technology_problems(prose, inv),
         "org line": org_bad,
+        "ruled out": ruled_out_problems(text, inv),
     }
     return {k: list(dict.fromkeys(v)) for k, v in found.items()}
 
@@ -389,8 +473,12 @@ def check_facts(text, inventory, allow=()):
 # Markdown outputs (Fit Brief.md, Outreach.md)
 # ---------------------------------------------------------------------------------------------------------------
 
-# Sections that describe the posting or the candidate's gaps, so they name skills and terms the candidate lacks.
-POSTING_SECTIONS = ("what they're really hiring for", "what they’re really hiring for", "gaps", "keyword coverage")
+# Sections that describe the posting, so they name skills and terms the candidate lacks.
+POSTING_SECTIONS = ("what they're really hiring for", "what they’re really hiring for", "keyword coverage")
+# In the gaps section only the table's "Honest framing or adjacent evidence" column is checked: it is where a brief
+# could claim adjacent experience. The Gap, Severity and Prep columns describe what the candidate lacks.
+GAPS_SECTION = "gaps"
+GAP_EVIDENCE_COLUMN = re.compile(r"framing|evidence", re.I)
 H1 = re.compile(r"^#\s+(.+?)\s+[—–-]\s+(.+?)(?::\s*(?:outreach|fit brief)\s*)?$", re.I)
 
 
@@ -399,11 +487,12 @@ def md_text(raw):
 
     Returns (text, allow): `allow` holds the company and role from the '# <Company> — <Role>: ...' title.
     Left out: headings (template labels like '(287/300 characters)'), the posting-status note, the sections in
-    POSTING_SECTIONS, the first column of 'Requirement' / 'Gap' tables (those cells quote the posting), and
-    anything between <!-- fact-guard: skip --> and <!-- fact-guard: end -->."""
+    POSTING_SECTIONS, the first column of 'Requirement' tables (those cells quote the posting), everything in the
+    gaps section except the framing / adjacent-evidence column of its table, and anything between
+    <!-- fact-guard: skip --> and <!-- fact-guard: end -->."""
     allow, out = [], []
-    skip_section = skip_block = False
-    table_first_col_is_posting = False
+    skip_section = skip_block = in_gaps = False
+    keep_cols = None  # column indexes of the current table to check; None keeps them all
     for line in raw.splitlines():
         s = line.strip()
         if "<!-- fact-guard: skip -->" in s:
@@ -421,6 +510,7 @@ def md_text(raw):
                     allow += [m.group(1).strip(), m.group(2).strip()]
             if level <= 2:
                 skip_section = title.lower().startswith(POSTING_SECTIONS)
+                in_gaps = title.lower().startswith(GAPS_SECTION)
             continue
         if skip_block or skip_section:
             continue
@@ -429,11 +519,21 @@ def md_text(raw):
             if all(re.fullmatch(r":?-{2,}:?", c) for c in cells if c):
                 continue  # separator row
             if not out or not out[-1].startswith("|"):  # header row
-                table_first_col_is_posting = cells[0].lower().startswith(("requirement", "gap"))
-            if table_first_col_is_posting:
-                cells = cells[1:]
+                first = cells[0].lower()
+                if in_gaps or first.startswith("gap"):
+                    keep_cols = [i for i, c in enumerate(cells) if GAP_EVIDENCE_COLUMN.search(c)]
+                elif first.startswith("requirement"):
+                    keep_cols = list(range(1, len(cells)))
+                else:
+                    keep_cols = None
+                out.append("|")  # the header row holds column labels, not claims
+                continue
+            if keep_cols is not None:
+                cells = [cells[i] for i in keep_cols if i < len(cells)]
             out.append("| " + " ; ".join(cells))  # not " | ", which would read as a resume org line
             continue
+        if in_gaps:
+            continue  # prose under the gaps heading describes what the candidate lacks
         s = re.sub(r"\*\*Posting status:\*\*.*?(?=\*\*|$)", " ", s)
         out.append(s)
     text = "\n".join(out)
@@ -491,6 +591,7 @@ LABELS = {
     "date": "date not found in the career inventory",
     "technology": "technology not found in the career inventory",
     "org line": "org line doesn't match an inventory 'Org line'",
+    "ruled out": "value a section 0 decision says never to use",
 }
 
 

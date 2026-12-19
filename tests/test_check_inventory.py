@@ -136,6 +136,10 @@ class Cli(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("profile.json not found", r.stdout)
 
+    def test_lists_values_the_decisions_rule_out(self):
+        r = self.run_cli(own_inventory(), GOOD_PROFILE)
+        self.assertIn("RULED OUT: the fact guard will reject 2015 (D2); $3M (D3)", r.stdout)
+
     def test_example_blocks(self):
         self.assertEqual(self.run_cli(EXAMPLE, GOOD_PROFILE).returncode, 1)
 

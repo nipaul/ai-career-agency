@@ -49,6 +49,8 @@ Say which mode you're in, in one line. If it's unclear, ask.
    (see `references/interview-guide.md`). Show it to the user.
 3. **Settle conflicts, one at a time.** Where versions disagree (a title, a start date, a figure), ask which is
    right and why. Record each answer as a decision `D1`, `D2`, ... in section 0. Never resolve a conflict yourself.
+   Name the losing value in a sentence that says not to use it ("Never use the older $3M"), so the fact guard
+   blocks it (see `references/interview-guide.md`).
 4. **Confirm every number.** For each metric ask whether they could defend it in an interview, and what the
    period and baseline were. Anything they can't defend is dropped, or kept out of the file. Nothing unconfirmed
    goes into the inventory, so there are no "TODO" or "confirm later" markers in it.
@@ -64,7 +66,8 @@ Say which mode you're in, in one line. If it's unclear, ask.
    ```bash
    python3 ${CLAUDE_SKILL_DIR}/scripts/check_inventory.py --inventory "<draft>/career-inventory.md" --profile "<draft>/profile.json"
    ```
-   In chat on claude.ai use `scripts/check_inventory.py`.
+   In chat on claude.ai use `scripts/check_inventory.py`. Check that every value the user rejected is on the
+   `RULED OUT` line; if one isn't, reword its decision.
 9. **Save and protect** (next section), then tell the user what to run next.
 
 ## Update
@@ -97,7 +100,7 @@ Reply in chat with:
 - what was created or changed, and where the files are
 - the conflicts that became decisions (one line each)
 - anything dropped because it couldn't be confirmed
-- the `check_inventory.py` result, including remaining warnings
+- the `check_inventory.py` result, including remaining warnings and the `RULED OUT` values
 - what to run next: `check-fit` with a real posting (or `generate-job-packet` for everything)
 
 Follow the truthfulness and inventory-update rules in `references/common.md`.
