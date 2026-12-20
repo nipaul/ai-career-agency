@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `evals/`: evals for the plugin, in two tiers (see `evals/README.md`).
+  - **Fact guard evals** (`evals/guard/`, no model calls, run in CI): 36 cases over three fictional personas with
+    different careers and different ruled-out values, so they check the guard's rules in general rather than the
+    template's examples. 30 pass; 6 record known gaps (a claim with an incidental "not" or "never", a decision
+    worded without a negation word, a metric moved to another role, technologies outside the built-in list).
+  - **End-to-end skill evals** (`evals/e2e/`, run on demand or from the manual `Evals` workflow): run Claude Code
+    with the plugin on a persona and a posting, then grade the outputs: right skill used, files present, fact guard
+    clean, fit score arithmetic and bounds, keyword coverage, forbidden values, and optional LLM-judged rubric
+    questions.
+
 ### Fixed
 - The fact guard accepted a figure, title or date that a section 0 decision rules out ("The older $3M came from a
   forecast, never use it"), because the decision itself put that value in the inventory. Such values are now

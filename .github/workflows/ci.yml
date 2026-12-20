@@ -21,6 +21,8 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
+      # The unit tests already fail on a fact guard eval regression; this prints the scorecard, known gaps included.
+      - run: python evals/guard/run.py --verbose
       - run: python tools/package.py
 
   # Users run the plugin on their own Macs and Windows PCs. This is a separate job so the required

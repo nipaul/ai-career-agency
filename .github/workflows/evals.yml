@@ -1,0 +1,57 @@
+name: Evals
+
+# End-to-end skill evals call the Claude API, so they run only when started by hand
+# (Actions > Evals > Run workflow). They need an ANTHROPIC_API_KEY repository secret.
+on:
+  workflow_dispatch:
+    inputs:
+      cases:
+        description: "Case id prefix to run (empty runs every case)"
+        required: false
+        default: ""
+      model:
+        description: "Model for the agent and the judge (empty uses the CLI default)"
+        required: false
+        default: ""
+      judge:
+        description: "Also grade the rubric questions with an LLM judge"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-writer poppler-utils
+      - run: npm install -g @anthropic-ai/claude-code
+      - name: Run end-to-end evals
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CASES: ${{ inputs.cases }}
+          MODEL: ${{ inputs.model }}
+          JUDGE: ${{ inputs.judge }}
+        run: |
+          args=()
+          [ -n "$CASES" ] && args+=("$CASES")
+          [ -n "$MODEL" ] && args+=(--model "$MODEL")
+          [ "$JUDGE" = "true" ] && args+=(--judge)
+          python evals/e2e/run.py "${args[@]}"
+      - if: always()
+        run: cat evals/e2e/results/*/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: eval-results
+          path: evals/e2e/results/

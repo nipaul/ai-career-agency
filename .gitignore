@@ -34,3 +34,6 @@ Claude outputs/job-tailored-resume-skill.zip
 
 # Local scratch output
 Claude outputs/
+
+# End-to-end eval runs (evals/e2e/run.py)
+evals/e2e/results/

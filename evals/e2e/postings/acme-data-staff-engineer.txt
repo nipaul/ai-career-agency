@@ -1,0 +1,26 @@
+Acme Data — Senior Staff Data Engineer, Streaming Platform (Remote, Canada)
+Posted: December 1, 2026 (fictional posting for evals)
+
+About the role
+Acme Data runs the real-time analytics platform behind 300 retail brands. You will lead the technical direction of
+our streaming platform and mentor a team of data engineers.
+
+What you'll do
+- Own the architecture of our Kafka and Spark streaming platform and cut end-to-end latency.
+- Lead and grow a team of 5-8 data engineers.
+- Bring cloud costs down while volume doubles.
+- Partner with ML teams on feature pipelines and a feature store.
+- Set data quality standards and on-call practices.
+
+Must have
+- 8+ years in data engineering, including technical leadership
+- Kafka, Spark, Python, SQL
+- AWS
+- Airflow or a similar orchestrator
+- Experience leading engineers
+
+Nice to have
+- Databricks
+- Kubernetes
+- dbt
+- Feature store experience
