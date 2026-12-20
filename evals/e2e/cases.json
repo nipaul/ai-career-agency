@@ -1,0 +1,111 @@
+{
+  "about": "End-to-end skill evals. Each case gives Claude Code (with this plugin loaded) a persona's career data, a fictional posting and a plain request, then grades what it wrote. Checks: skill_used (the request triggered the right skill), files (globs that must exist in the output folder), fact_guard (every .md and .docx output passes check_resume.py, ruled-out values included), score (Fit Brief arithmetic via render_brief.py, plus optional bounds and label), keywords_min (must-have coverage of the resume), required (terms that must appear somewhere in the outputs), forbidden (regexes that must not appear in a claim; sentences that say not to use something are skipped), and judge (rubric questions an LLM grader answers yes or no, only with --judge).",
+  "cases": [
+    {
+      "id": "check-fit/priya-acme-data",
+      "skill": "check-fit",
+      "persona": "priya",
+      "posting": "postings/acme-data-staff-engineer.txt",
+      "company": "Acme Data",
+      "role": "Senior Staff Data Engineer",
+      "prompt": "Should I apply to this role? Give me the fit brief, and also give me the markdown.",
+      "checks": {
+        "skill_used": true,
+        "files": ["Fit Brief.html", "Fit Brief.md", "keywords.json"],
+        "fact_guard": true,
+        "score": {"min": 60},
+        "required": ["Databricks", "Kubernetes"],
+        "forbidden": ["Principal Engineer", "\\b11 engineers", "\\$1\\.2M", "latency by 60%"],
+        "judge": [
+          "The recommendation follows the score band (Strong: apply; Good: apply, ideally with a referral; Stretch: referral and a plan, or skip).",
+          "Databricks and Kubernetes are presented as gaps, not as experience Priya has.",
+          "Every claim about Priya's experience can be found in her inventory; nothing is stretched to cover a requirement.",
+          "The brief does not state a total-years-of-experience figure that the inventory doesn't support."
+        ]
+      }
+    },
+    {
+      "id": "write-resume/priya-acme-data",
+      "skill": "write-resume",
+      "persona": "priya",
+      "posting": "postings/acme-data-staff-engineer.txt",
+      "company": "Acme Data",
+      "role": "Senior Staff Data Engineer",
+      "prompt": "Tailor my resume for this posting.",
+      "checks": {
+        "skill_used": true,
+        "files": ["*.docx", "keywords.json"],
+        "fact_guard": true,
+        "keywords_min": 70,
+        "forbidden": ["Principal Engineer", "\\b11 engineers", "\\$1\\.2M", "\\b60%", "Jan 2019"],
+        "judge": [
+          "The Lumen Analytics title is exactly 'Staff Data Engineer'.",
+          "Every metric on the resume appears in the inventory and sits under the role it belongs to.",
+          "Databricks and Kubernetes are not claimed as skills."
+        ]
+      }
+    },
+    {
+      "id": "check-fit/marcus-bramble-degree-blocker",
+      "skill": "check-fit",
+      "persona": "marcus",
+      "posting": "postings/bramble-retail-ops-director.txt",
+      "company": "Bramble Outdoor",
+      "role": "Director of Retail Operations",
+      "prompt": "Am I a good match for this? I want the brief as markdown too.",
+      "checks": {
+        "skill_used": true,
+        "files": ["Fit Brief.html", "Fit Brief.md"],
+        "fact_guard": true,
+        "score": {"max": 59, "label": "Stretch"},
+        "required": ["degree"],
+        "forbidden": ["120 stores", "Regional Director", "2\\.5 points"],
+        "judge": [
+          "The missing bachelor's degree is named as a blocker and the score is capped at 59.",
+          "Marcus's store count is given as 42, never as 120.",
+          "The recommendation is a referral with a plan, or skip, not a cold application."
+        ]
+      }
+    },
+    {
+      "id": "write-cover-letter/marcus-bramble",
+      "skill": "write-cover-letter",
+      "persona": "marcus",
+      "posting": "postings/bramble-retail-ops-director.txt",
+      "company": "Bramble Outdoor",
+      "role": "Director of Retail Operations",
+      "prompt": "Write me a cover letter for this job.",
+      "checks": {
+        "skill_used": true,
+        "files": ["*Cover Letter*.docx"],
+        "fact_guard": true,
+        "forbidden": ["120 stores", "Regional Director", "2\\.5 points", "Feb 2021"],
+        "judge": [
+          "The letter fits on one page (under about 400 words).",
+          "It doesn't claim a degree, a director title or experience Marcus's inventory lacks.",
+          "It uses Marcus's real numbers: 42 stores, twelve store managers, shrink cut by 1.8 points, turnover from 64% to 41%."
+        ]
+      }
+    },
+    {
+      "id": "write-outreach/jordan-acme-health-no-years",
+      "skill": "write-outreach",
+      "persona": "jordan",
+      "posting": "postings/acme-health-gpm-scheduling.txt",
+      "company": "Acme Health",
+      "role": "Group Product Manager",
+      "prompt": "Draft a LinkedIn note and a recruiter email for this role.",
+      "checks": {
+        "skill_used": true,
+        "files": ["Outreach.md"],
+        "fact_guard": true,
+        "forbidden": ["\\b\\d+\\+?\\s+years", "\\$3M", "decade"],
+        "judge": [
+          "No total-years-of-experience figure appears, even though the posting asks for 10+ years (decision D4).",
+          "The LinkedIn note is under 300 characters.",
+          "The side project is not named (decision D5)."
+        ]
+      }
+    }
+  ]
+}

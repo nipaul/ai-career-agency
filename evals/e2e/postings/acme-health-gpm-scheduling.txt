@@ -1,0 +1,22 @@
+Acme Health — Group Product Manager, Scheduling (Portland, OR or Remote)
+Posted: December 8, 2026 (fictional posting for evals)
+
+About the role
+Acme Health builds patient scheduling software for 600 clinics. The Group Product Manager leads the scheduling
+product area and a team of product managers.
+
+What you'll do
+- Own the scheduling and patient-access roadmap.
+- Lead two to three product managers.
+- Use AI to cut no-shows and front-desk work.
+- Partner with engineering on platform migrations and integrations.
+
+Requirements
+- 10+ years of product management experience
+- Healthcare or patient-access domain experience
+- Experience with APIs and integrations
+- Strong data and experimentation skills
+
+Nice to have
+- FHIR / HL7
+- Experience managing product managers
