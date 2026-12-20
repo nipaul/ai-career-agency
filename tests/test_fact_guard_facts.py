@@ -103,6 +103,33 @@ class Technologies(unittest.TestCase):
         self.assertEqual(check("No hands-on Kubernetes yet; I'm learning Kafka.")["technology"], [])
 
 
+class RuledOut(unittest.TestCase):
+    """Section 0 names rejected values (D2: never 2015; D3: never the older $3M), so they are in the inventory text."""
+
+    def test_rejected_values_are_flagged(self):
+        found = check("Delivered $3M annual savings at Brightline Software since 2015.")
+        self.assertEqual(sorted(found["ruled out"]), ["$3M  (ruled out by D3)", "2015  (ruled out by D2)"])
+        self.assertEqual(found["metric"], [])  # the plain lookup finds it, which is why this check exists
+
+    def test_approved_values_pass(self):
+        found = check("Delivered $2M annual savings; joined Brightline Software in Mar 2016.")
+        self.assertEqual(clean(found), {})
+
+    def test_a_sentence_explaining_the_decision_is_not_a_claim(self):
+        self.assertEqual(check("D3: use $2M annual savings, never the older $3M forecast.")["ruled out"], [])
+
+    def test_quoted_title_and_month_are_ruled_out(self):
+        inv = ("<!-- INVENTORY START -->\n### 0. Decisions\n| # | Item | Decision |\n|---|---|---|\n"
+               "| D1 | Title | **\"Senior PM\"**. The 2023 resume's \"Product Lead\" was informal; never use it. |\n"
+               "| D2 | Start | **Feb 2020**. Never use Jun 2019. |\n### 1. Contact\nSources: resume 2023.\n"
+               "<!-- INVENTORY END -->\n")
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "career-inventory.md"
+            p.write_text(inv, encoding="utf-8")
+            found = cr.check_facts("As Product Lead since Jun 2019 I grew revenue. I joined in Feb 2020 (2023 review).", p)
+        self.assertEqual(found["ruled out"], ["Product Lead  (ruled out by D1)", "Jun 2019  (ruled out by D2)"])
+
+
 class Markdown(unittest.TestCase):
     def guard_file(self, path):
         text, allow = cr.read_document(path)
@@ -140,6 +167,16 @@ class Markdown(unittest.TestCase):
         text, _ = cr.md_text(raw)
         self.assertNotIn("Kubernetes", text)
         self.assertEqual(check(text)["technology"], ["Kafka"])
+
+    def test_gap_framing_column_is_checked_but_gap_and_prep_are_not(self):
+        raw = ("# Acme — PM: fit brief\n## Gaps and how to handle them\nKafka at 900% scale is asked for.\n"
+               "| Gap | Severity | Honest framing or adjacent evidence | Prep before interview |\n|---|---|---|---|\n"
+               "| Kubernetes | moderate | Ran Kafka for 2,000 merchants | Read the Kubernetes basics |\n")
+        text, _ = cr.md_text(raw)
+        self.assertNotIn("Kubernetes", text)
+        self.assertNotIn("900%", text)
+        found = check(text)
+        self.assertEqual((found["metric"], found["technology"]), (["2,000"], ["Kafka"]))
 
     def test_ask_duration_is_not_a_metric(self):
         self.assertEqual(check("Could we find 15\nminutes for a call?")["metric"], [])

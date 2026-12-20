@@ -259,8 +259,9 @@ anything you may have edited or sent.
   may not add a metric, employer, title, date, team size or technology.
 - **Fact guard.** `check_resume.py` extracts every metric, employer, job title, date and known technology from the
   finished resume, cover letter, fit brief or `Outreach.md` and looks it up in your inventory. Resume role
-  headers must match the inventory's org lines and approved titles. Anything missing is reported as `UNVERIFIED`
-  and must be fixed before delivery.
+  headers must match the inventory's org lines and approved titles, and a figure, title or date that a section 0
+  decision rules out ("never use the older $3M") is rejected even though the inventory mentions it. Anything
+  missing is reported as `UNVERIFIED` and must be fixed before delivery.
 - **The fit score shows its working.** It is the sum of five visible components (outcomes covered, must-have keywords,
   level, domain, nice-to-haves). A gap never earns points, a mandatory requirement you can't meet caps it at 59, and
   `render_brief.py` refuses to write the page if the arithmetic or the label is wrong.
